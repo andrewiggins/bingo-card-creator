@@ -54,38 +54,86 @@ label {
 	width: calc(50% - var(--board-gap));
 	font-size: 16px;
 	content-visibility: auto;
+	border: 2px solid #111;
+	border-radius: 14px;
+	padding: 0.1in 0.05in 0.04in;
 }
 
 .board > * {
 	position: relative; /* So children are on top of the ::before element */
 }
 
-.board::before {
+/* Optional photo behind the card, from the "Background Image URL" setting. */
+.board.has-background::before {
 	content: "";
 	position: absolute;
-	top: 0px;
-	right: 0px;
-	bottom: 0px;
-	left: 0px;
+	inset: 0;
+	border-radius: inherit;
 	opacity: 0.25;
-
 	background-image: var(--board-background-image);
 	background-size: cover;
 	background-position: top;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
 }
 
-.board .cell {
-	border: 3px solid black;
-	padding: 4px;
-	height: calc(20px * 5); /* 5 lines of text at ~20px of height per line */
+.board-header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+}
+
+.board-logo {
+	height: 46px;
+	width: auto;
 }
 
 .board-title {
-	font-family: fantasy, sans-serif;
+	font-family: Helvetica, Arial, sans-serif;
+	font-weight: 800;
+	font-size: 25px;
+	letter-spacing: -0.01em;
+	margin: 0;
+}
+
+.board-desc {
+	font-size: 12.5px;
+	color: #333;
+	margin: 4px 0 8px;
+}
+
+.bingo-letters {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	font:
+		900 26px/1 Helvetica,
+		Arial,
+		sans-serif;
+	margin-bottom: 4px;
+}
+
+.grid {
+	border: 3px solid #111;
+}
+
+.board .cell {
+	border: 1.5px solid #111;
+	padding: 4px 3px;
+	height: calc(20px * 5); /* 5 lines of text at ~20px of height per line */
+}
+
+.board .cell.free-space {
+	font-weight: 800;
+	background: repeating-linear-gradient(45deg, #fff 0 6px, #eee 6px 12px);
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
 }
 
 .board-footer {
 	text-align: right;
+	font-size: 10px;
+	color: #555;
 }
 
 .entry-groups {

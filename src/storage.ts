@@ -93,6 +93,7 @@ function parseStoredSettings(value: unknown): StoredSettings {
 		"description",
 		"freeSpaceText",
 		"backgroundImageUrl",
+		"logoImageUrl",
 	] as const) {
 		if (typeof stored[key] === "string") settings[key] = stored[key];
 	}

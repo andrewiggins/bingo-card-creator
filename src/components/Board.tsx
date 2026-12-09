@@ -31,13 +31,27 @@ export function Board({ settings, board }: BoardProps): JSX.Element {
 
 	return (
 		<div
-			class="board"
-			style={{
-				"--board-background-image": `url(${settings.backgroundImageUrl})`,
-			}}
+			class={`board ${settings.backgroundImageUrl ? "has-background" : ""}`}
+			style={
+				settings.backgroundImageUrl
+					? {
+							"--board-background-image": `url(${settings.backgroundImageUrl})`,
+						}
+					: undefined
+			}
 		>
-			<h2 class="board-title">{settings.title}</h2>
+			<div class="board-header">
+				{settings.logoImageUrl && (
+					<img class="board-logo" src={settings.logoImageUrl} alt="" />
+				)}
+				<h2 class="board-title">{settings.title}</h2>
+			</div>
 			<p class="board-desc">{settings.description}</p>
+			<div class="bingo-letters" aria-hidden="true">
+				{["B", "I", "N", "G", "O"].map((letter) => (
+					<span key={letter}>{letter}</span>
+				))}
+			</div>
 			<div class="grid-wrapper">{gridComponent}</div>
 			<div class="board-footer">
 				<sub class="board-hash">ID: {board.hash}</sub>

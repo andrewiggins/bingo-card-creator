@@ -155,6 +155,14 @@ describe("saveSettings and loadSettings", () => {
 		});
 	});
 
+	it("round-trips the logo image URL, including removing it", () => {
+		const changed = createDefaultSettings();
+		changed.logoImageUrl = "";
+		saveSettings(changed, createDefaultSettings());
+		expect(load().logoImageUrl).toBe("");
+		expect(createDefaultSettings().logoImageUrl).toBe("seattlejs-logo.png");
+	});
+
 	it("ignores a saved board count outside 1 to 1000", () => {
 		const defaults = createDefaultSettings();
 		for (const count of [1e20, 0, 2.5, 1001]) {

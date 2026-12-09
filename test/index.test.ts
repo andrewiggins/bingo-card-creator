@@ -41,6 +41,15 @@ describe("app", () => {
 		}
 	});
 
+	it("shows the SeattleJS logo and BINGO letters on each board", () => {
+		const board = document.querySelector(".boards .board");
+		expect(board?.querySelector(".board-logo")?.getAttribute("src")).toBe(
+			"seattlejs-logo.png",
+		);
+		expect(board?.querySelector(".bingo-letters")?.textContent).toBe("BINGO");
+		expect(board?.classList.contains("has-background")).toBe(false);
+	});
+
 	it("shows the sponsor's badge on each sponsor square", () => {
 		const badgeBySponsor = new Map(
 			entryGroups

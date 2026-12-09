@@ -49,6 +49,11 @@ export function Settings({
 				label="Background Image URL"
 				signal={settings.$backgroundImageUrl}
 			/>
+			<TextField
+				name="logoImageURL"
+				label="Logo Image URL"
+				signal={settings.$logoImageUrl}
+			/>
 			<EntryGroupsField settings={settings} />
 			<div class="settings-actions">
 				<button type="button" onClick={onGenerate}>
