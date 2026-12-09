@@ -83,10 +83,10 @@ describe("app", () => {
 				(legend) => legend.textContent,
 			);
 		expect(legends()).toEqual([
-			"General (68 entries)",
+			"General (73 entries)",
 			"CascadiaJS (6 entries)",
-			"Fingerprint (4 entries)",
-			"INTDEV (8 entries)",
+			"Fingerprint (5 entries)",
+			"INTDEV (6 entries)",
 		]);
 
 		const addButton = [...document.querySelectorAll("button")].find(
