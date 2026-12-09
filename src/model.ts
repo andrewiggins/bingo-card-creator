@@ -1,7 +1,6 @@
 import MurmurHash3 from "imurmurhash";
 import { batch, effect } from "@preact/signals";
 import { deepSignal } from "deepsignal";
-import defaultImageUrl from "./assets/christmas-frame-card.jpg";
 import defaultEntryGroups from "./assets/entry-groups.json";
 import { MAX_BOARD_COUNT } from "./constants.ts";
 import {
@@ -44,7 +43,8 @@ export function createDefaultSettings(): Settings {
 		freeSpaceText: "FREE SPACE",
 		humanBingo: true,
 		count: 100,
-		backgroundImageUrl: defaultImageUrl,
+		backgroundImageUrl: "",
+		logoImageUrl: "seattlejs-logo.png",
 	};
 }
 

@@ -39,6 +39,7 @@ function makeSettings({
 		humanBingo: true,
 		count: 10,
 		backgroundImageUrl: "",
+		logoImageUrl: "",
 		...overrides,
 	};
 }

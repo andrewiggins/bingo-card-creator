@@ -8,7 +8,10 @@ export interface Settings {
 	freeSpaceText: string;
 	humanBingo: boolean;
 	count: number;
+	/** Optional photo behind the whole card. Empty for none. */
 	backgroundImageUrl: string;
+	/** Optional logo shown beside the title. Empty for none. Relative URLs resolve against the app's URL. */
+	logoImageUrl: string;
 }
 
 export interface EntryGroup {
