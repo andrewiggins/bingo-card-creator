@@ -60,13 +60,13 @@ describe("getChangedSettings", () => {
 	it("returns only the changed settings, without group ids", () => {
 		const changed = createDefaultSettings();
 		changed.title = "My party";
-		changed.entryGroups[1]!.minPerBoard = 2;
+		changed.entryGroups[1]!.minPerBoard = 3;
 
 		const result = getChangedSettings(changed, createDefaultSettings());
 		expect(Object.keys(result)).toEqual(["title", "entryGroups"]);
 		expect(result.title).toBe("My party");
 		expect(result.entryGroups?.[1]).not.toHaveProperty("id");
-		expect(result.entryGroups?.[1]?.minPerBoard).toBe(2);
+		expect(result.entryGroups?.[1]?.minPerBoard).toBe(3);
 	});
 });
 

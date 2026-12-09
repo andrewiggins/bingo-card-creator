@@ -53,6 +53,8 @@ Math.min(
 
 ## Sponsor groups
 
-Each sponsor has its own entry group with a minimum of 1 square per board, and
-the sponsor's logo as a badge (`public/sponsors/`). A group needs at least as
-many entries as its minimum. Use 4 or more so boards vary.
+Each sponsor has its own entry group with exactly 2 squares per board (min and
+max of 2), and the sponsor's logo as a badge (`public/sponsors/`). Giving every
+sponsor the same count keeps them evenly represented, however many entries each
+has. A group needs at least as many entries as its minimum. Use 5 or more so
+boards vary.
