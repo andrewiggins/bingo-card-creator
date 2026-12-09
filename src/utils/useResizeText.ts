@@ -16,22 +16,21 @@ export function useResizeText(
 		if (!ref.current) return;
 		const span = ref.current;
 
-		// TODO: Batch writes if possible
-
-		const computedStyle = window.getComputedStyle(span);
-		const initialFontSize = computedStyle.fontSize;
-		let cachedFontSize = cache.get(text)?.[maxLines];
+		const cachedFontSize = readCache(text, maxLines);
 		if (cachedFontSize) {
-			if (cachedFontSize !== initialFontSize) {
-				// console.log("cache incorrect", text, cachedFontSize, initialFontSize);
+			// The render usually applies the cached size already. It doesn't when an
+			// earlier cell in the same commit filled the cache, so apply it here.
+			// Compare the inline style, not getComputedStyle(), so a cache hit
+			// doesn't force a style recalculation.
+			if (span.style.fontSize !== cachedFontSize) {
 				span.style.fontSize = cachedFontSize;
 			}
 
 			return;
 		}
 
-		// console.log("cache miss", text, maxLines, cache.get(text));
-
+		const computedStyle = window.getComputedStyle(span);
+		const initialFontSize = computedStyle.fontSize;
 		const rawLineHeight = computedStyle.lineHeight;
 		let lineHeight = 0.0;
 		if (rawLineHeight === "normal") {
