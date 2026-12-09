@@ -68,4 +68,23 @@ describe("app", () => {
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(legends()).toHaveLength(4);
 	});
+
+	it("preserves trailing spaces while typing into an entries textarea", async () => {
+		const textarea = document.querySelector<HTMLTextAreaElement>(
+			'textarea[name="group-0-entries"]',
+		);
+		expect(textarea).not.toBeNull();
+		const original = textarea!.value;
+		const withTrailingSpace = `${original}\nHas built `;
+		textarea!.value = withTrailingSpace;
+		textarea!.dispatchEvent(new Event("input", { bubbles: true }));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+
+		expect(textarea!.value).toBe(withTrailingSpace);
+
+		// Restore original entries so other tests or state stay clean.
+		textarea!.value = original;
+		textarea!.dispatchEvent(new Event("input", { bubbles: true }));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+	});
 });
