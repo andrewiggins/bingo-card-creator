@@ -103,6 +103,21 @@ describe("validateBoardSettings", () => {
 	});
 });
 
+describe("board count validation", () => {
+	it.each([0, -1, 1.5, 1001, 1e20, NaN])("rejects %s boards", (count) => {
+		expect(validateBoardSettings(makeSettings({ count })).errors).toEqual([
+			"Number of boards must be a whole number from 1 to 1000.",
+		]);
+		expect(() => generateBoards(makeSettings({ count }), seededRng())).toThrow(
+			AggregateError,
+		);
+	});
+
+	it.each([1, 1000])("accepts %s boards", (count) => {
+		expect(validateBoardSettings(makeSettings({ count })).errors).toEqual([]);
+	});
+});
+
 describe("generateBoards", () => {
 	it("generates the requested number of boards", () => {
 		const { boards } = generateBoards(makeSettings(), seededRng());

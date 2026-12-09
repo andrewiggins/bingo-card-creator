@@ -3,7 +3,13 @@ import { batch, effect } from "@preact/signals";
 import { deepSignal } from "deepsignal";
 import defaultImageUrl from "./assets/christmas-frame-card.jpg";
 import defaultEntryGroups from "./assets/entry-groups.json";
-import { clearSavedSettings, loadSettings, saveSettings } from "./storage.ts";
+import { MAX_BOARD_COUNT } from "./constants.ts";
+import {
+	clearSavedSettings,
+	isValidBoardCount,
+	loadSettings,
+	saveSettings,
+} from "./storage.ts";
 import type {
 	Board,
 	Boards,
@@ -56,9 +62,21 @@ export function unsignalSettings(settings: SettingsSignals): Settings {
  * that stops saving.
  */
 export function startSavingSettings(): () => void {
-	return effect(() =>
-		saveSettings(unsignalSettings(settings), defaultSettings),
-	);
+	const keys = Object.keys(defaultSettings) as (keyof Settings)[];
+	let previous = unsignalSettings(settings);
+
+	return effect(() => {
+		const current = unsignalSettings(settings);
+		// Only save the settings this edit changed, so edits to other settings
+		// made in other tabs aren't overwritten.
+		const changedKeys = keys.filter(
+			(key) => JSON.stringify(current[key]) !== JSON.stringify(previous[key]),
+		);
+		previous = current;
+		if (changedKeys.length > 0) {
+			saveSettings(current, defaultSettings, changedKeys);
+		}
+	});
 }
 
 /** Restores the default settings and removes the saved settings. */
@@ -270,6 +288,12 @@ export function validateBoardSettings(settings: Settings): {
 	if (uniqueCount < entriesNeeded) {
 		errors.push(
 			`Not enough entries: need ${entriesNeeded} entries, but only have ${uniqueCount} unique entries.`,
+		);
+	}
+
+	if (!isValidBoardCount(settings.count)) {
+		errors.push(
+			`Number of boards must be a whole number from 1 to ${MAX_BOARD_COUNT}.`,
 		);
 	}
 
