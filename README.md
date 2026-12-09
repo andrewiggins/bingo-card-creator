@@ -15,6 +15,9 @@ pnpm run lint    # type-check and check formatting
 pnpm run build   # build for production into dist/
 ```
 
+Working on the code or entries? See [AGENTS.md](AGENTS.md) for project notes
+and [docs/writing-entries.md](docs/writing-entries.md) for entry length limits.
+
 ## Pre-commit formatting
 
 `pnpm install` installs a pre-commit hook that runs [nano-staged](https://github.com/usmanyunusov/nano-staged)
