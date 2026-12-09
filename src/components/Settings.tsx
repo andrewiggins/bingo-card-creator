@@ -14,9 +14,14 @@ const gridChoices = new Set<SettingsData["grid"]>(["5x5"]);
 interface SettingsProps {
 	settings: SettingsSignals;
 	onGenerate(): void;
+	onReset(): void;
 }
 
-export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
+export function Settings({
+	settings,
+	onGenerate,
+	onReset,
+}: SettingsProps): JSX.Element {
 	return (
 		<div class="settings-form">
 			<TextField name="title" label="Title" signal={settings.$title} />
@@ -42,9 +47,15 @@ export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
 				signal={settings.$backgroundImageUrl}
 			/>
 			<EntryGroupsField settings={settings} />
-			<div>
-				<button onClick={onGenerate}>Generate</button>
+			<div class="settings-actions">
+				<button type="button" onClick={onGenerate}>
+					Generate
+				</button>
+				<button type="button" onClick={onReset}>
+					Reset to defaults
+				</button>
 			</div>
+			<p class="field-help">Your settings are saved in this browser.</p>
 		</div>
 	);
 }

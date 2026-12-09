@@ -1,7 +1,9 @@
 import MurmurHash3 from "imurmurhash";
+import { batch, effect } from "@preact/signals";
 import { deepSignal } from "deepsignal";
 import defaultImageUrl from "./assets/christmas-frame-card.jpg";
 import defaultEntryGroups from "./assets/entry-groups.json";
+import { clearSavedSettings, loadSettings, saveSettings } from "./storage.ts";
 import type {
 	Board,
 	Boards,
@@ -25,20 +27,49 @@ export function createEntryGroup(
 	};
 }
 
-export const settings: SettingsSignals = deepSignal<Settings>({
-	title: "SeattleJS Holiday Party 2026",
-	description:
-		"Find someone who matches each description. Write their name in the box (or otherwise mark the box).",
-	entryGroups: defaultEntryGroups.map((group) => createEntryGroup(group)),
-	grid: "5x5",
-	freeSpaceText: "FREE SPACE",
-	humanBingo: true,
-	count: 100,
-	backgroundImageUrl: defaultImageUrl,
-});
+export function createDefaultSettings(): Settings {
+	return {
+		title: "SeattleJS Holiday Party 2026",
+		description:
+			"Find someone who matches each description. Write their name in the box (or otherwise mark the box).",
+		entryGroups: defaultEntryGroups.map((group) => createEntryGroup(group)),
+		grid: "5x5",
+		freeSpaceText: "FREE SPACE",
+		humanBingo: true,
+		count: 100,
+		backgroundImageUrl: defaultImageUrl,
+	};
+}
+
+const defaultSettings = createDefaultSettings();
+
+export const settings: SettingsSignals = deepSignal<Settings>(
+	loadSettings(createDefaultSettings(), createEntryGroup),
+);
 
 export function unsignalSettings(settings: SettingsSignals): Settings {
 	return JSON.parse(JSON.stringify(settings));
+}
+
+/**
+ * Saves the settings to localStorage whenever they change. Returns a function
+ * that stops saving.
+ */
+export function startSavingSettings(): () => void {
+	return effect(() =>
+		saveSettings(unsignalSettings(settings), defaultSettings),
+	);
+}
+
+/** Restores the default settings and removes the saved settings. */
+export function resetSettings(): void {
+	const defaults = createDefaultSettings();
+	batch(() => {
+		for (const key of Object.keys(defaults) as (keyof Settings)[]) {
+			(settings as unknown as Record<string, unknown>)[key] = defaults[key];
+		}
+	});
+	clearSavedSettings();
 }
 
 function getGridSize(grid: Settings["grid"]): number {
