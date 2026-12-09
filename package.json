@@ -30,13 +30,13 @@
     "@preact/preset-vite": "2.10.6",
     "@types/babel__core": "^7.20.5",
     "@types/imurmurhash": "^0.1.4",
-    "@types/node": "^26.6.3",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "4.1.10",
     "happy-dom": "^21.0.4",
     "nano-staged": "^1.0.2",
     "prettier": "^3.9.6",
     "typescript": "7.0.2",
-    "vite": "8.2.6",
+    "vite": "8.4.0",
     "vitest": "4.1.10"
   },
   "volta": {
