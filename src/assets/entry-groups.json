@@ -13,9 +13,7 @@
 			"Has let a Ralph loop run overnight",
 			"Has written an AI agent skill",
 			"Has shipped an AI feature",
-			"Has tried bb, the agentic IDE",
 			"Caught AI inventing an API",
-			"Has used T3 Code",
 			"Has written evals for an AI feature",
 			"Refuses to use AI coding tools",
 			"Has tried OpenCode",
@@ -28,6 +26,7 @@
 			"Pays for 2+ AI coding plans",
 			"Has run agents in git worktrees",
 			"Has coded from their phone with AI",
+			"Has used a non-US AI model",
 			"Has upgraded a project to TypeScript 7",
 			"Runs .ts files directly in Node",
 			"Has used the Temporal API",
@@ -56,7 +55,7 @@
 			"Has added passkey login to a site",
 			"Has used WebAssembly in a project",
 			"Has used WebGPU",
-			"Has built a PWA someone installed",
+			"Has built a PWA",
 			"Checks Baseline for new features",
 			"Has improved a site's Core Web Vitals",
 			"Has fixed an accessibility bug this year",
@@ -64,6 +63,7 @@
 			"Has a personal website or blog",
 			"Has added llms.txt to a site",
 			"Has filed a bug against a web browser",
+			"Has turned on a browser feature flag",
 			"1st time at SeattleJS",
 			"Attended 5+ SeattleJS events",
 			"Changed jobs or roles in 2026",
@@ -76,15 +76,14 @@
 			"Has never written a line of code",
 			"Walked through Pike Place today",
 			"Has attended 10+ SeattleJS events",
-			"Has presented at a conference",
-			"Has been to a tech conference"
+			"Has presented at a conference"
 		]
 	},
 	{
 		"name": "CascadiaJS",
 		"badgeImageUrl": "sponsors/cascadiajs.svg",
-		"minPerBoard": 1,
-		"maxPerBoard": null,
+		"minPerBoard": 2,
+		"maxPerBoard": 2,
 		"entries": [
 			"Has attended CascadiaJS",
 			"Is going to CascadiaJS 2027",
@@ -97,8 +96,8 @@
 	{
 		"name": "Fingerprint",
 		"badgeImageUrl": "sponsors/fingerprint.svg",
-		"minPerBoard": 1,
-		"maxPerBoard": null,
+		"minPerBoard": 2,
+		"maxPerBoard": 2,
 		"entries": [
 			"Has used FingerprintJS",
 			"Has fought bots on their site",
@@ -110,15 +109,19 @@
 	{
 		"name": "INTDEV",
 		"badgeImageUrl": "sponsors/intdev.svg",
-		"minPerBoard": 1,
-		"maxPerBoard": null,
+		"minPerBoard": 2,
+		"maxPerBoard": 2,
 		"entries": [
 			"Has used Terminal Graph",
 			"Has played Neblis",
 			"Has been to an INTDEV event",
 			"Is active on Bluesky",
 			"Codes in the Server Mono font",
-			"Has used diagram.page"
+			"Has used diagram.page",
+			"Works at INTDEV, AI optimist",
+			"Believes a studio needs a community",
+			"Makes software less boring",
+			"Cares about tiny details in dev/design"
 		]
 	}
 ]

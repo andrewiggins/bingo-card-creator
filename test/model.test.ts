@@ -59,21 +59,21 @@ describe("unsignalSettings", () => {
 });
 
 describe("default settings", () => {
-	it("requires at least one square from each sponsor", () => {
+	it("gives each sponsor exactly two squares per board", () => {
 		const sponsors = settings.entryGroups
 			.filter((g) => g.minPerBoard > 0)
 			.map((g) => [g.name, g.minPerBoard, g.maxPerBoard]);
 		expect(sponsors).toEqual([
-			["CascadiaJS", 1, null],
-			["Fingerprint", 1, null],
-			["INTDEV", 1, null],
+			["CascadiaJS", 2, 2],
+			["Fingerprint", 2, 2],
+			["INTDEV", 2, 2],
 		]);
 	});
 
 	it("generates valid boards", () => {
 		const plain = unsignalSettings(settings);
 		expect(validateBoardSettings(plain).errors).toEqual([]);
-		expect(new Set(getAllEntries(plain)).size).toBe(90);
+		expect(new Set(getAllEntries(plain)).size).toBe(93);
 	});
 });
 

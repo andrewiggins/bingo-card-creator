@@ -38,7 +38,7 @@ Run lint, tests and the build before pushing.
 - `src/types.ts`: `Settings`, `EntryGroup`, `Board`.
 - `src/constants.ts`: `MAX_BOARD_COUNT`.
 - `src/assets/entry-groups.json`: default entries, grouped. Sponsor groups have
-  `minPerBoard: 1` and a badge.
+  `minPerBoard` and `maxPerBoard` of 2 (exactly 2 squares per board) and a badge.
 - `public/sponsors/`: sponsor logos, served at stable (unhashed) paths.
 - `src/components/`: `Settings` (form), `PreviewBoards`, `Boards`, `Board`.
 - `src/utils/useResizeText.ts`: shrinks cell text to fit.
