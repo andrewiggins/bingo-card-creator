@@ -226,6 +226,20 @@ function EntryGroupField({
 				label="Group name"
 				signal={group.$name}
 			/>
+			<div class="entry-group-badge">
+				<TextField
+					name={`group-${index}-badge`}
+					label="Badge image URL (optional)"
+					signal={group.$badgeImageUrl}
+				/>
+				{group.badgeImageUrl && (
+					<img
+						class="entry-group-badge-preview"
+						src={group.badgeImageUrl}
+						alt={`${name} badge preview`}
+					/>
+				)}
+			</div>
 			<div class="entry-group-limits">
 				<NumberField
 					name={`group-${index}-min`}

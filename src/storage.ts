@@ -73,6 +73,8 @@ function parseEntryGroup(value: unknown): StoredEntryGroup | undefined {
 
 	return {
 		name: group.name,
+		badgeImageUrl:
+			typeof group.badgeImageUrl === "string" ? group.badgeImageUrl : "",
 		entries: group.entries,
 		// An empty number input is saved as null (JSON has no NaN).
 		minPerBoard: isFiniteNumber(group.minPerBoard) ? group.minPerBoard : 0,

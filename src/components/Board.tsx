@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useResizeText } from "../utils/useResizeText.ts";
-import type { Board as BoardData, Settings } from "../types.ts";
+import type { Board as BoardData, EntryGroup, Settings } from "../types.ts";
 
 interface BoardProps {
 	settings: Settings;
@@ -11,11 +11,19 @@ export function Board({ settings, board }: BoardProps): JSX.Element {
 	let gridComponent;
 	if (settings.grid === "5x5") {
 		gridComponent = (
-			<TwentyFiveGrid board={board} isHumanBingo={settings.humanBingo} />
+			<TwentyFiveGrid
+				board={board}
+				entryGroups={settings.entryGroups}
+				isHumanBingo={settings.humanBingo}
+			/>
 		);
 	} else if (settings.grid === "36-bingo") {
 		gridComponent = (
-			<ThirtySixGrid board={board} isHumanBingo={settings.humanBingo} />
+			<ThirtySixGrid
+				board={board}
+				entryGroups={settings.entryGroups}
+				isHumanBingo={settings.humanBingo}
+			/>
 		);
 	} else {
 		throw new Error(`Unknown grid type: ${settings.grid}`);
@@ -40,10 +48,11 @@ export function Board({ settings, board }: BoardProps): JSX.Element {
 
 interface GridProps {
 	board: BoardData;
+	entryGroups: EntryGroup[];
 	isHumanBingo: boolean;
 }
 
-function TwentyFiveGrid({ board, isHumanBingo }: GridProps) {
+function TwentyFiveGrid({ board, entryGroups, isHumanBingo }: GridProps) {
 	const rows = [0, 1, 2, 3, 4];
 	const cols = [0, 1, 2, 3, 4];
 
@@ -55,10 +64,13 @@ function TwentyFiveGrid({ board, isHumanBingo }: GridProps) {
 						{cols.map((col) => {
 							const index = row * rows.length + col;
 							const entry = board.entries[index];
+							const group = entryGroups[board.groupIndexes[index]];
 							return (
 								<Cell
 									key={entry}
 									entry={entry}
+									badgeImageUrl={group?.badgeImageUrl}
+									badgeName={group?.name}
 									isFreeSpace={index === board.freeSpaceIndex}
 									isHumanBingo={isHumanBingo}
 								/>
@@ -73,11 +85,19 @@ function TwentyFiveGrid({ board, isHumanBingo }: GridProps) {
 
 interface CellProps {
 	entry: string;
+	badgeImageUrl?: string;
+	badgeName?: string;
 	isFreeSpace: boolean;
 	isHumanBingo: boolean;
 }
 
-function Cell({ entry, isFreeSpace, isHumanBingo }: CellProps) {
+function Cell({
+	entry,
+	badgeImageUrl,
+	badgeName,
+	isFreeSpace,
+	isHumanBingo,
+}: CellProps) {
 	const [ref, fontSize] = useResizeText(entry, isHumanBingo ? 3 : 5);
 
 	return (
@@ -85,6 +105,9 @@ function Cell({ entry, isFreeSpace, isHumanBingo }: CellProps) {
 			<span class="cell-text" style={{ fontSize }} ref={ref}>
 				{entry}
 			</span>
+			{badgeImageUrl && (
+				<img class="cell-badge" src={badgeImageUrl} alt={badgeName ?? ""} />
+			)}
 			{isHumanBingo && (
 				<>
 					<br />

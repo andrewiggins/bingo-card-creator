@@ -300,6 +300,21 @@ describe("entry groups", () => {
 		expect(positions.size).toBe(24);
 	});
 
+	it("records each cell's group, with -1 for the free space", () => {
+		const groups = [group(general), group(sponsorA, { minPerBoard: 1 })];
+		const s = makeSettings({ count: 50, entryGroups: groups });
+		for (const board of generateBoards(s, seededRng(5)).boards) {
+			expect(board.groupIndexes).toHaveLength(25);
+			board.entries.forEach((entry, i) => {
+				if (i === board.freeSpaceIndex) {
+					expect(board.groupIndexes[i]).toBe(-1);
+				} else {
+					expect(groups[board.groupIndexes[i]!]!.entries).toContain(entry);
+				}
+			});
+		}
+	});
+
 	it("ignores blank lines", () => {
 		const s = makeSettings({ entries: [...range(24), "", "  "] });
 		expect(validateBoardSettings(s).errors).toEqual([]);

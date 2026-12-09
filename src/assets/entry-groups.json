@@ -1,6 +1,7 @@
 [
 	{
 		"name": "General",
+		"badgeImageUrl": "",
 		"minPerBoard": 0,
 		"maxPerBoard": null,
 		"entries": [
@@ -76,6 +77,7 @@
 	},
 	{
 		"name": "CascadiaJS",
+		"badgeImageUrl": "sponsors/cascadiajs.svg",
 		"minPerBoard": 1,
 		"maxPerBoard": null,
 		"entries": [
@@ -89,6 +91,7 @@
 	},
 	{
 		"name": "Fingerprint",
+		"badgeImageUrl": "sponsors/fingerprint.svg",
 		"minPerBoard": 1,
 		"maxPerBoard": null,
 		"entries": [
@@ -100,6 +103,7 @@
 	},
 	{
 		"name": "INTDEV",
+		"badgeImageUrl": "sponsors/intdev.svg",
 		"minPerBoard": 1,
 		"maxPerBoard": null,
 		"entries": [

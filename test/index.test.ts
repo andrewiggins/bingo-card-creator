@@ -41,6 +41,33 @@ describe("app", () => {
 		}
 	});
 
+	it("shows the sponsor's badge on each sponsor square", () => {
+		const badgeBySponsor = new Map(
+			entryGroups
+				.filter((g) => g.badgeImageUrl)
+				.map((g) => [g.name, g.badgeImageUrl]),
+		);
+		expect([...badgeBySponsor.keys()]).toEqual([
+			"CascadiaJS",
+			"Fingerprint",
+			"INTDEV",
+		]);
+
+		for (const cell of document.querySelectorAll(".board .cell")) {
+			const text = cell.querySelector(".cell-text")?.textContent ?? "";
+			const sponsor = entryGroups.find(
+				(g) => g.badgeImageUrl && g.entries.includes(text),
+			);
+			const badge = cell.querySelector<HTMLImageElement>(".cell-badge");
+			if (sponsor) {
+				expect(badge?.getAttribute("src")).toBe(sponsor.badgeImageUrl);
+				expect(badge?.alt).toBe(sponsor.name);
+			} else {
+				expect(badge).toBeNull();
+			}
+		}
+	});
+
 	it("renders a fieldset per entry group and can add and remove groups", async () => {
 		const legends = () =>
 			[...document.querySelectorAll(".entry-group legend")].map(

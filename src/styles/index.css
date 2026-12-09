@@ -113,3 +113,30 @@ label {
 	gap: 1em;
 	margin-top: 1em;
 }
+
+.board .cell {
+	position: relative;
+}
+
+/* A sponsor logo or other group badge in the bottom-right corner of a square. */
+.cell-badge {
+	position: absolute;
+	right: 3px;
+	bottom: 3px;
+	height: 18px;
+	max-width: 36px;
+	object-fit: contain;
+}
+
+.entry-group-badge {
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	gap: 0.5em;
+}
+
+.entry-group-badge-preview {
+	height: 24px;
+	max-width: 48px;
+	object-fit: contain;
+}
