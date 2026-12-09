@@ -167,13 +167,16 @@ label {
 }
 
 /* A sponsor logo or other group badge in the bottom-right corner of a square. */
+/* Every logo fits the same 36x24px box, keeping its proportions, so wide,
+   square and tall logos look about the same size. */
 .cell-badge {
 	position: absolute;
 	right: 3px;
 	bottom: 3px;
-	height: 18px;
+	width: auto;
+	height: auto;
 	max-width: 36px;
-	object-fit: contain;
+	max-height: 24px;
 }
 
 .entry-group-badge {
