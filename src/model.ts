@@ -115,23 +115,35 @@ interface NormalizedGroup {
 interface NormalizedEntries {
 	groups: NormalizedGroup[];
 	duplicates: string[];
+	matchesFreeSpace: boolean;
 	invalidLimits: string[];
 }
 
 /**
- * Drops blank lines and keeps only the first occurrence of an entry that
- * appears more than once (within a group or across groups).
+ * Drops blank lines, trims entries, skips entries matching the free space text,
+ * and keeps only the first occurrence of an entry that appears more than once
+ * (within a group or across groups). Does not mutate the input groups.
  */
-function normalizeEntryGroups(entryGroups: EntryGroup[]): NormalizedEntries {
+function normalizeEntryGroups(
+	entryGroups: EntryGroup[],
+	freeSpaceText = "",
+): NormalizedEntries {
+	const freeSpace = freeSpaceText.trim();
 	const seen = new Set<string>();
 	const duplicates = new Set<string>();
+	let matchesFreeSpace = false;
 	const invalidLimits: string[] = [];
 
 	const groups = entryGroups.map((group, index): NormalizedGroup => {
 		const label = groupLabel(group, index);
 		const entries: string[] = [];
-		for (const entry of group.entries) {
-			if (entry.trim() === "") continue;
+		for (const rawEntry of group.entries) {
+			const entry = rawEntry.trim();
+			if (entry === "") continue;
+			if (freeSpace !== "" && entry === freeSpace) {
+				matchesFreeSpace = true;
+				continue;
+			}
 			if (seen.has(entry)) {
 				duplicates.add(entry);
 				continue;
@@ -142,13 +154,25 @@ function normalizeEntryGroups(entryGroups: EntryGroup[]): NormalizedEntries {
 
 		const rawMin = group.minPerBoard;
 		const rawMax = group.maxPerBoard;
-		const min = Number.isFinite(rawMin) ? Math.max(0, Math.floor(rawMin)) : 0;
+		const hasNegativeMin = Number.isFinite(rawMin) && rawMin < 0;
+		const hasNegativeMax =
+			rawMax != null && Number.isFinite(rawMax) && rawMax < 0;
+
+		if (hasNegativeMin) {
+			invalidLimits.push(`Group ${label} has a negative minimum (${rawMin}).`);
+		}
+		if (hasNegativeMax) {
+			invalidLimits.push(`Group ${label} has a negative maximum (${rawMax}).`);
+		}
+
+		const min =
+			!hasNegativeMin && Number.isFinite(rawMin) ? Math.floor(rawMin) : 0;
 		const max =
-			rawMax != null && Number.isFinite(rawMax)
-				? Math.max(0, Math.floor(rawMax))
+			!hasNegativeMax && rawMax != null && Number.isFinite(rawMax)
+				? Math.floor(rawMax)
 				: Infinity;
 
-		if (max < min) {
+		if (!hasNegativeMin && !hasNegativeMax && max < min) {
 			invalidLimits.push(
 				`Group ${label} has a maximum (${max}) lower than its minimum (${min}).`,
 			);
@@ -157,7 +181,12 @@ function normalizeEntryGroups(entryGroups: EntryGroup[]): NormalizedEntries {
 		return { label, entries, min, max };
 	});
 
-	return { groups, duplicates: [...duplicates], invalidLimits };
+	return {
+		groups,
+		duplicates: [...duplicates],
+		matchesFreeSpace,
+		invalidLimits,
+	};
 }
 
 /** Returns all unique entries across every group. */
@@ -210,13 +239,23 @@ function generateBoard(
 	// First satisfy each group's minimum...
 	for (let g = 0; g < groups.length; g++) {
 		const group = groups[g];
+		counts.push(group.min);
+
+		if (group.min === 0) {
+			if (group.max === 0) continue;
+			for (const entry of group.entries) {
+				availableEntries.push(entry);
+				availableGroups.push(g);
+			}
+			continue;
+		}
+
 		const pool = group.entries.slice();
 		for (let n = 0; n < group.min; n++) {
 			picked.push(swapRemove(pool, Math.floor(rng() * pool.length)));
 			pickedGroups.push(g);
 		}
 
-		counts.push(group.min);
 		if (group.min >= group.max) continue;
 
 		for (const entry of pool) {
@@ -260,6 +299,11 @@ function generateBoard(
 			continue;
 		}
 
+		if (pickedIndex > 0) {
+			boardHash.hash("\0");
+		}
+		// Read the entry and its group before advancing pickedIndex so the
+		// badge stays paired with the right square.
 		const entry = picked[pickedIndex];
 		entries.push(entry);
 		groupIndexes.push(pickedGroups[pickedIndex]);
@@ -275,9 +319,10 @@ function generateBoard(
 	};
 }
 
-export function validateBoardSettings(settings: Settings): {
+function validateAndNormalize(settings: Settings): {
 	warnings: string[];
 	errors: string[];
+	groups: NormalizedGroup[];
 } {
 	const size = getGridSize(settings.grid);
 	const freeSpaceIndex = getFreeSpaceIndex(settings, size);
@@ -288,9 +333,20 @@ export function validateBoardSettings(settings: Settings): {
 	const warnings: string[] = [];
 	const errors: string[] = [];
 
-	const { groups, duplicates, invalidLimits } = normalizeEntryGroups(
-		settings.entryGroups,
-	);
+	if (!isValidBoardCount(settings.count)) {
+		errors.push(
+			`Number of boards must be a whole number from 1 to ${MAX_BOARD_COUNT}.`,
+		);
+	}
+
+	const { groups, duplicates, matchesFreeSpace, invalidLimits } =
+		normalizeEntryGroups(settings.entryGroups, settings.freeSpaceText);
+
+	if (matchesFreeSpace) {
+		warnings.push(
+			`Entry "${settings.freeSpaceText.trim()}" matches the free space text and was ignored.`,
+		);
+	}
 
 	if (duplicates.length > 0) {
 		warnings.push(
@@ -302,12 +358,6 @@ export function validateBoardSettings(settings: Settings): {
 	if (uniqueCount < entriesNeeded) {
 		errors.push(
 			`Not enough entries: need ${entriesNeeded} entries, but only have ${uniqueCount} unique entries.`,
-		);
-	}
-
-	if (!isValidBoardCount(settings.count)) {
-		errors.push(
-			`Number of boards must be a whole number from 1 to ${MAX_BOARD_COUNT}.`,
 		);
 	}
 
@@ -338,11 +388,19 @@ export function validateBoardSettings(settings: Settings): {
 		);
 	}
 
+	return { warnings, errors, groups };
+}
+
+export function validateBoardSettings(settings: Settings): {
+	warnings: string[];
+	errors: string[];
+} {
+	const { warnings, errors } = validateAndNormalize(settings);
 	return { warnings, errors };
 }
 
 export function generateBoards(settings: Settings, rng?: () => number): Boards {
-	const { errors } = validateBoardSettings(settings);
+	const { errors, groups } = validateAndNormalize(settings);
 	if (errors.length > 0) {
 		throw new AggregateError(errors);
 	}
@@ -350,8 +408,6 @@ export function generateBoards(settings: Settings, rng?: () => number): Boards {
 	const duplicates: Record<string, number> = {};
 	const boardIds = new Set<string>();
 	const boards: Board[] = [];
-
-	const { groups } = normalizeEntryGroups(settings.entryGroups);
 
 	for (let i = 0; i < settings.count; i++) {
 		const board = generateBoard(settings, groups, rng);
@@ -369,36 +425,5 @@ export function generateBoards(settings: Settings, rng?: () => number): Boards {
 		console.log("Duplicate boards found!", duplicates);
 	}
 
-	// debugDuplicates(boardIds, boards);
-
 	return { boards, metadata: { duplicates } };
-}
-
-function debugDuplicates(boardIds: Set<string>, boards: Board[]): void {
-	const otherIdsArray = localStorage.getItem("duplicates")?.split(",") ?? [];
-	const otherIds = new Set(otherIdsArray);
-
-	if (otherIdsArray.length !== otherIds.size) {
-		console.log("Sanity check failed. otherIds contains duplicates!");
-	}
-
-	console.log("Other duplicates size:", otherIds.size);
-
-	let intersection = new Set([...otherIds].filter((x) => boardIds.has(x)));
-
-	if (intersection.size > 0) {
-		console.log("Duplicate boards found!", intersection);
-
-		for (let id of intersection) {
-			console.log(
-				"Duplicate board:",
-				boards.find((b) => b.hash === id),
-			);
-		}
-	} else {
-		console.log("No duplicates found!");
-	}
-
-	const union = new Set([...otherIds, ...boardIds]);
-	localStorage.setItem("duplicates", [...union].join(","));
 }

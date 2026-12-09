@@ -101,6 +101,37 @@ describe("validateBoardSettings", () => {
 			expect.stringContaining("only have 23 unique entries"),
 		]);
 	});
+
+	it("trims whitespace when deduplicating without mutating settings", () => {
+		const entries = [...range(23), "0 ", "0\r"];
+		const s = makeSettings({ entries });
+		const result = validateBoardSettings(s);
+		expect(result.warnings).toEqual([expect.stringContaining("0")]);
+		expect(result.errors).toEqual([
+			expect.stringContaining("only have 23 unique entries"),
+		]);
+		expect(s.entryGroups[0]?.entries).toEqual(entries);
+	});
+
+	it("warns and ignores entries that match the free space text", () => {
+		const entries = [...range(23), " FREE "];
+		const result = validateBoardSettings(makeSettings({ entries }));
+		expect(result.warnings).toEqual([
+			expect.stringContaining('Entry "FREE" matches the free space text'),
+		]);
+		expect(result.errors).toEqual([
+			expect.stringContaining("only have 23 unique entries"),
+		]);
+	});
+
+	it("errors on invalid board counts", () => {
+		for (const count of [0, -5, 2.5, Number.NaN]) {
+			const result = validateBoardSettings(makeSettings({ count }));
+			expect(result.errors).toEqual([
+				expect.stringContaining("Number of boards"),
+			]);
+		}
+	});
 });
 
 describe("board count validation", () => {
@@ -151,9 +182,54 @@ describe("generateBoards", () => {
 		);
 	});
 
+	it("delimits entries when hashing so concatenation boundaries do not collide", () => {
+		// With rng returning 0.9999, swapRemove pops from the end and shuffle is a
+		// no-op, so entries end up on the board in reverse order.
+		const fixedRng = () => 0.9999;
+		const rest = range(22, "R");
+		const a = generateBoards(
+			makeSettings({ count: 1, entries: [...rest, "23", "1"] }),
+			fixedRng,
+		);
+		const b = generateBoards(
+			makeSettings({ count: 1, entries: [...rest, "3", "12"] }),
+			fixedRng,
+		);
+		expect(a.boards[0]?.entries.slice(0, 2)).toEqual(["1", "23"]);
+		expect(b.boards[0]?.entries.slice(0, 2)).toEqual(["12", "3"]);
+		expect(a.boards[0]?.hash).not.toBe(b.boards[0]?.hash);
+	});
+
+	it("trims entries on generated boards without mutating input settings", () => {
+		const rawEntries = range(24, "Entry ").map((e) => ` ${e} `);
+		const s = makeSettings({ entries: rawEntries, count: 1 });
+		const { boards } = generateBoards(s, seededRng());
+		for (const entry of boards[0]?.entries ?? []) {
+			expect(entry).toBe(entry.trim());
+		}
+		expect(s.entryGroups[0]?.entries).toEqual(rawEntries);
+	});
+
+	it("never duplicates the free space text onto another cell", () => {
+		const s = makeSettings({
+			entries: [...range(24, "Entry "), "FREE"],
+			count: 50,
+		});
+		for (const board of generateBoards(s, seededRng(5)).boards) {
+			expect(board.entries.filter((e) => e === "FREE")).toHaveLength(1);
+			expect(board.entries[board.freeSpaceIndex]).toBe("FREE");
+		}
+	});
+
 	it("throws when there are not enough entries", () => {
 		expect(() =>
 			generateBoards(makeSettings({ entries: ["a", "b"] }), seededRng()),
+		).toThrow(AggregateError);
+	});
+
+	it("throws when board count is invalid", () => {
+		expect(() =>
+			generateBoards(makeSettings({ count: 0 }), seededRng()),
 		).toThrow(AggregateError);
 	});
 });
@@ -310,5 +386,68 @@ describe("entry groups", () => {
 			entryGroups: [group(general), group(sponsorA, { minPerBoard: NaN })],
 		});
 		expect(validateBoardSettings(s).errors).toEqual([]);
+	});
+
+	it("errors on negative minimums and maximums without misleading secondary errors", () => {
+		const negMin = makeSettings({
+			entryGroups: [
+				group(general),
+				group(sponsorA, { name: "Sponsor", minPerBoard: -1 }),
+			],
+		});
+		expect(validateBoardSettings(negMin).errors).toEqual([
+			expect.stringContaining('Group "Sponsor" has a negative minimum (-1)'),
+		]);
+
+		const negMax = makeSettings({
+			entryGroups: [group(general, { name: "General", maxPerBoard: -1 })],
+		});
+		expect(validateBoardSettings(negMax).errors).toEqual([
+			expect.stringContaining('Group "General" has a negative maximum (-1)'),
+		]);
+	});
+
+	it("handles tight capacity when multiple groups hit their maximums", () => {
+		const groupA = range(10, "A");
+		const groupB = range(10, "B");
+		const groupC = range(10, "C");
+		const groupD = range(10, "D");
+		const s = makeSettings({
+			count: 100,
+			entryGroups: [
+				group(groupA, { minPerBoard: 2, maxPerBoard: 6 }),
+				group(groupB, { minPerBoard: 0, maxPerBoard: 6 }),
+				group(groupC, { minPerBoard: 3, maxPerBoard: 6 }),
+				group(groupD, { minPerBoard: 0, maxPerBoard: 6 }),
+				group([], { name: "Empty" }),
+			],
+		});
+		for (const board of generateBoards(s, seededRng(17)).boards) {
+			expect(new Set(board.entries).size).toBe(25);
+			expect(countFrom(board, groupA)).toBe(6);
+			expect(countFrom(board, groupB)).toBe(6);
+			expect(countFrom(board, groupC)).toBe(6);
+			expect(countFrom(board, groupD)).toBe(6);
+		}
+	});
+
+	it("handles exact minimums that fill the entire board", () => {
+		const groupA = range(12, "A");
+		const groupB = range(15, "B");
+		const groupC = range(10, "C");
+		const s = makeSettings({
+			count: 50,
+			entryGroups: [
+				group(groupA, { minPerBoard: 12 }),
+				group(groupB, { minPerBoard: 12, maxPerBoard: 12 }),
+				group(groupC),
+			],
+		});
+		for (const board of generateBoards(s, seededRng(19)).boards) {
+			expect(new Set(board.entries).size).toBe(25);
+			expect(countFrom(board, groupA)).toBe(12);
+			expect(countFrom(board, groupB)).toBe(12);
+			expect(countFrom(board, groupC)).toBe(0);
+		}
 	});
 });

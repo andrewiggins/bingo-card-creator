@@ -155,21 +155,6 @@ describe("saveSettings and loadSettings", () => {
 		});
 	});
 
-	it("round-trips a group's badge and defaults a missing badge to none", () => {
-		const changed = createDefaultSettings();
-		changed.entryGroups[1]!.badgeImageUrl = "https://example.com/logo.png";
-		saveSettings(changed, createDefaultSettings());
-		expect(load().entryGroups[1]!.badgeImageUrl).toBe(
-			"https://example.com/logo.png",
-		);
-
-		store({
-			version: 1,
-			settings: { entryGroups: [{ name: "G", entries: ["a"] }] },
-		});
-		expect(load().entryGroups[0]!.badgeImageUrl).toBe("");
-	});
-
 	it("ignores a saved board count outside 1 to 1000", () => {
 		const defaults = createDefaultSettings();
 		for (const count of [1e20, 0, 2.5, 1001]) {
@@ -199,6 +184,21 @@ describe("saveSettings and loadSettings", () => {
 			"description",
 		]);
 		expect(stored().settings).toEqual({ title: "From other tab" });
+	});
+
+	it("round-trips a group's badge and defaults a missing badge to none", () => {
+		const changed = createDefaultSettings();
+		changed.entryGroups[1]!.badgeImageUrl = "https://example.com/logo.png";
+		saveSettings(changed, createDefaultSettings());
+		expect(load().entryGroups[1]!.badgeImageUrl).toBe(
+			"https://example.com/logo.png",
+		);
+
+		store({
+			version: 1,
+			settings: { entryGroups: [{ name: "G", entries: ["a"] }] },
+		});
+		expect(load().entryGroups[0]!.badgeImageUrl).toBe("");
 	});
 
 	it("keeps working when localStorage throws", () => {
