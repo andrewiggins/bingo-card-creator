@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import entryGroups from "../src/assets/entry-groups.json";
 
 describe("app", () => {
 	beforeAll(async () => {
@@ -17,5 +18,54 @@ describe("app", () => {
 		// 2 preview boards + the default 100 generated boards
 		expect(boards.length).toBe(102);
 		expect(boards[0]?.querySelectorAll(".cell").length).toBe(25);
+	});
+
+	it("puts at least one square from each sponsor on every board", () => {
+		const sponsors = entryGroups.filter((g) => g.minPerBoard > 0);
+		expect(sponsors.map((g) => g.name)).toEqual([
+			"CascadiaJS",
+			"Fingerprint",
+			"INTDEV",
+		]);
+
+		for (const board of document.querySelectorAll(".board")) {
+			const cells = [...board.querySelectorAll(".cell-text")].map(
+				(cell) => cell.textContent,
+			);
+			for (const sponsor of sponsors) {
+				expect(
+					cells.some((cell) => sponsor.entries.includes(cell ?? "")),
+					`board missing a ${sponsor.name} square`,
+				).toBe(true);
+			}
+		}
+	});
+
+	it("renders a fieldset per entry group and can add and remove groups", async () => {
+		const legends = () =>
+			[...document.querySelectorAll(".entry-group legend")].map(
+				(legend) => legend.textContent,
+			);
+		expect(legends()).toEqual([
+			"General (68 entries)",
+			"CascadiaJS (6 entries)",
+			"Fingerprint (4 entries)",
+			"INTDEV (8 entries)",
+		]);
+
+		const addButton = [...document.querySelectorAll("button")].find(
+			(button) => button.textContent === "Add group",
+		);
+		addButton?.click();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(legends()).toHaveLength(5);
+		expect(legends()[4]).toBe("New group (0 entries)");
+
+		const removeButtons = document.querySelectorAll<HTMLButtonElement>(
+			".entry-group button",
+		);
+		removeButtons[4]?.click();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(legends()).toHaveLength(4);
 	});
 });

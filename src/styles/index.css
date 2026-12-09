@@ -87,3 +87,22 @@ label {
 .board-footer {
 	text-align: right;
 }
+
+.entry-groups {
+	max-width: 40em;
+	margin: 1em auto;
+}
+
+.field-help {
+	font-size: 0.9em;
+}
+
+.entry-group {
+	margin: 1em 0;
+}
+
+.entry-group-limits {
+	display: flex;
+	justify-content: center;
+	gap: 1em;
+}
