@@ -1,6 +1,7 @@
 import type { Signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useCallback, useId } from "preact/hooks";
+import { MAX_BOARD_COUNT } from "../constants.ts";
 import { createEntryGroup } from "../model.ts";
 import type {
 	EntryGroup,
@@ -39,6 +40,8 @@ export function Settings({
 			<NumberField
 				name="count"
 				label="Number of boards"
+				min={1}
+				max={MAX_BOARD_COUNT}
 				signal={settings.$count}
 			/>
 			<TextField
@@ -87,10 +90,17 @@ function TextField({ name, label, signal }: FieldProps<string>) {
 
 interface NumberFieldProps<T extends number | null> extends FieldProps<T> {
 	min?: number;
+	max?: number;
 	placeholder?: string;
 }
 
-function NumberField({ name, label, signal, min }: NumberFieldProps<number>) {
+function NumberField({
+	name,
+	label,
+	signal,
+	min,
+	max,
+}: NumberFieldProps<number>) {
 	const id = useId();
 
 	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
@@ -109,6 +119,7 @@ function NumberField({ name, label, signal, min }: NumberFieldProps<number>) {
 				id={id}
 				name={name}
 				min={min}
+				max={max}
 				value={signal}
 				onInput={onInput}
 			/>

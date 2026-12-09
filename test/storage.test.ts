@@ -170,6 +170,37 @@ describe("saveSettings and loadSettings", () => {
 		expect(load().entryGroups[0]!.badgeImageUrl).toBe("");
 	});
 
+	it("ignores a saved board count outside 1 to 1000", () => {
+		const defaults = createDefaultSettings();
+		for (const count of [1e20, 0, 2.5, 1001]) {
+			store({ version: 1, settings: { count } });
+			expect(load().count).toBe(defaults.count);
+		}
+		store({ version: 1, settings: { count: 1000 } });
+		expect(load().count).toBe(1000);
+	});
+
+	it("only replaces the given keys, keeping other saved settings", () => {
+		// Another tab saved a title.
+		store({ version: 1, settings: { title: "From other tab" } });
+
+		// This tab, loaded before that, changes the description.
+		const changed = createDefaultSettings();
+		changed.description = "From this tab";
+		saveSettings(changed, createDefaultSettings(), ["description"]);
+
+		expect(stored().settings).toEqual({
+			title: "From other tab",
+			description: "From this tab",
+		});
+
+		// Changing a key back to its default removes just that key.
+		saveSettings(createDefaultSettings(), createDefaultSettings(), [
+			"description",
+		]);
+		expect(stored().settings).toEqual({ title: "From other tab" });
+	});
+
 	it("keeps working when localStorage throws", () => {
 		vi.spyOn(console, "warn").mockImplementation(() => {});
 		vi.spyOn(localStorage, "removeItem").mockImplementation(() => {
@@ -190,6 +221,30 @@ describe("saveSettings and loadSettings", () => {
 });
 
 describe("startSavingSettings and resetSettings", () => {
+	it("keeps another tab's edits when saving this tab's edits", () => {
+		const stop = startSavingSettings();
+		try {
+			// Another tab saves a title after this tab loaded.
+			store({ version: 1, settings: { title: "From other tab" } });
+
+			settings.description = "From this tab";
+			expect(stored().settings).toEqual({
+				title: "From other tab",
+				description: "From this tab",
+			});
+		} finally {
+			stop();
+			resetSettings();
+		}
+	});
+
+	it("doesn't write anything when it starts", () => {
+		store({ version: 1, settings: { title: "From other tab" } });
+		const stop = startSavingSettings();
+		stop();
+		expect(stored().settings).toEqual({ title: "From other tab" });
+	});
+
 	it("saves edits as they happen and clears them on reset", () => {
 		const stop = startSavingSettings();
 		try {
