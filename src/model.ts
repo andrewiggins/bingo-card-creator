@@ -5,7 +5,7 @@ import entries from "./assets/entries.json";
 import type { Board, Boards, Settings, SettingsSignals } from "./types.ts";
 
 export const settings: SettingsSignals = deepSignal<Settings>({
-	title: "SeattleJS Holiday Party 2023",
+	title: "SeattleJS Holiday Party 2026",
 	description:
 		"Find someone who matches each description. Write their name in the box (or otherwise mark the box).",
 	entries: entries,
