@@ -1,0 +1,13 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"outDir": "../build/test",
+		"types": [
+			"node",
+			// The referenced src declarations preserve side-effect CSS imports.
+			"vite/client"
+		]
+	},
+	"references": [{ "path": "../src/tsconfig.json" }],
+	"include": ["."]
+}

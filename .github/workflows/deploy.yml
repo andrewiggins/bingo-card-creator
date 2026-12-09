@@ -1,23 +1,18 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
 # Simple workflow for deploying static content to GitHub Pages
 name: Deploy
 
 on:
-  # Runs on pushes targeting the default branch
+  # Rebuild and deploy every push to main, including dependency and config fixes.
   push:
     branches: ["main"]
-    paths:
-      - "src/**/*"
-      - "index.html"
-      - "vite.config.js"
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Deny permissions by default; each job grants only what it needs.
+permissions: {}
 
 # Allow one concurrent deployment
 concurrency:
@@ -27,16 +22,23 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/main.yml
+    permissions:
+      contents: read
 
   deploy:
     needs: build
+    # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+    permissions:
+      pages: write
+      id-token: write
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,17 +1,17 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
+import type { RefObject } from "preact";
 
-/** @type {Map<string, Record<number, string>>} */
-const cache = new Map();
+const cache = new Map<string, Record<number, string>>();
 
-/** @type {(text: string, maxLines: number) => string | undefined} */
-function readCache(text, maxLines) {
+function readCache(text: string, maxLines: number): string | undefined {
 	return cache.get(text)?.[maxLines];
 }
 
-/** @type {(text: string, maxLines: number) => [ref: preact.RefObject<HTMLElement>, fontSize: string | undefined]} */
-export function useResizeText(text, maxLines) {
-	/** @type {preact.RefObject<HTMLElement> | null} */
-	const ref = useRef(null);
+export function useResizeText(
+	text: string,
+	maxLines: number,
+): [ref: RefObject<HTMLElement>, fontSize: string | undefined] {
+	const ref = useRef<HTMLElement>(null);
 	useLayoutEffect(() => {
 		if (!ref.current) return;
 		const span = ref.current;
@@ -37,7 +37,7 @@ export function useResizeText(text, maxLines) {
 		if (rawLineHeight === "normal") {
 			lineHeight = 1.15625;
 		} else if (rawLineHeight.match(/[^0-9.]$/)) {
-			throw new Error(`lineHeight must be a number. Got ${lineHeight}`);
+			throw new Error(`lineHeight must be a number. Got ${rawLineHeight}`);
 		} else {
 			lineHeight = parseFloat(rawLineHeight);
 		}

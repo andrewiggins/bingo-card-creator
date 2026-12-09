@@ -1,18 +1,26 @@
+import type { FunctionComponent, JSX } from "preact";
 import { useMemo } from "preact/hooks";
-import { Board } from "./Board.jsx";
-import { memo } from "../utils/memo.js";
-import { generateBoards, validateBoardSettings } from "../model.js";
+import { generateBoards, validateBoardSettings } from "../model.ts";
+import { memo } from "../utils/memo.ts";
+import { Board } from "./Board.tsx";
+import type { Boards as BoardsData, Settings } from "../types.ts";
 
-/** @type {import('preact').FunctionComponent<{ settings: Settings, rng?: () => number }>} */
-export const Boards = memo(function Boards({ settings, rng }) {
-	/** @type {Boards | undefined} */
-	const boardData = useMemo(() => {
-		let boardData;
+interface BoardsProps {
+	settings: Settings;
+	rng?: () => number;
+}
+
+export const Boards: FunctionComponent<BoardsProps> = memo(function Boards({
+	settings,
+	rng,
+}: BoardsProps) {
+	const boardData = useMemo((): BoardsData | undefined => {
 		try {
-			boardData = generateBoards(settings, rng);
-		} catch (err) {}
-
-		return boardData;
+			return generateBoards(settings, rng);
+		} catch {
+			// Errors are surfaced below via validateBoardSettings
+			return undefined;
+		}
 	}, [settings, rng]);
 
 	const { warnings, errors } = useMemo(
@@ -39,7 +47,7 @@ export const Boards = memo(function Boards({ settings, rng }) {
 		);
 	}
 
-	const boardJsx = [];
+	const boardJsx: JSX.Element[] = [];
 	for (let board of boardData.boards) {
 		boardJsx.push(<Board key={board.hash} settings={settings} board={board} />);
 	}

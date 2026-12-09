@@ -1,0 +1,9 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"rootDir": "..",
+		"outDir": "../build",
+		"types": ["node"]
+	},
+	"include": [".", "../vite.config.ts"]
+}

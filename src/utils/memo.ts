@@ -1,7 +1,7 @@
 import { createElement } from "preact";
+import type { Component, FunctionComponent, Ref } from "preact";
 
-/** @type {(a: any, b: any) => boolean} */
-function shallowDiffers(a, b) {
+function shallowDiffers(a: Record<string, any>, b: Record<string, any>) {
 	for (let i in a) if (i !== "__source" && !(i in b)) return true;
 	for (let i in b) if (i !== "__source" && a[i] !== b[i]) return true;
 	return false;
@@ -10,21 +10,18 @@ function shallowDiffers(a, b) {
 /**
  * Memoize a component, so that it only updates when the props actually have
  * changed. This was previously known as `React.pure`.
- * @template T
- * @param {import('preact').FunctionComponent<T>} c functional component
- * @param {(prev: T, next: T) => boolean} [comparer] Custom equality function
- * @returns {import('preact').FunctionComponent<T>}
+ * @param c functional component
+ * @param comparer Custom equality function
  */
-export function memo(c, comparer) {
-	/**
-	 * @this {import('preact').Component}
-	 * @type {(nextProps: any) => boolean}
-	 */
-	function shouldUpdate(nextProps) {
-		let ref = this.props.ref;
-		let updateRef = ref == nextProps.ref;
+export function memo<T extends object>(
+	c: FunctionComponent<T>,
+	comparer?: (prev: T, next: T) => boolean,
+): FunctionComponent<T> {
+	function shouldUpdate(this: Component<any>, nextProps: any): boolean {
+		const ref: Ref<any> | undefined = this.props.ref;
+		const updateRef = ref == nextProps.ref;
 		if (!updateRef && ref) {
-			ref.call ? ref(null) : (ref.current = null);
+			typeof ref === "function" ? ref(null) : (ref.current = null);
 		}
 
 		if (!comparer) {
@@ -34,13 +31,12 @@ export function memo(c, comparer) {
 		return !comparer(this.props, nextProps) || !updateRef;
 	}
 
-	/** @type {(props: any) => any} */
-	function Memoed(props) {
+	function Memoed(this: Component<any>, props: T) {
 		this.shouldComponentUpdate = shouldUpdate;
 		return createElement(c, props);
 	}
 	Memoed.displayName = "Memo(" + (c.displayName || c.name) + ")";
 	Memoed.prototype.isReactComponent = true;
 	// Memoed._forwarded = true; // TODO: add if needed
-	return Memoed;
+	return Memoed as FunctionComponent<T>;
 }
