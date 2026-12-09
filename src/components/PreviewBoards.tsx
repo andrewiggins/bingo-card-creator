@@ -1,13 +1,15 @@
 import { useComputed } from "@preact/signals";
+import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { settings, unsignalSettings } from "../model";
-import { createSplitMix32 } from "../utils/rng";
-import { Boards } from "./Boards";
+import { settings, unsignalSettings } from "../model.ts";
+import { createSplitMix32 } from "../utils/rng.ts";
+import { Boards } from "./Boards.tsx";
+import type { Settings } from "../types.ts";
 
 const newSeed = () => Math.random() * 2 ** 32;
 
-export function PreviewBoards() {
-	const previewSettings = useComputed(() => ({
+export function PreviewBoards(): JSX.Element {
+	const previewSettings = useComputed<Settings>(() => ({
 		...unsignalSettings(settings),
 		count: 2,
 	}));

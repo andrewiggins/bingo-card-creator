@@ -2,9 +2,9 @@ import MurmurHash3 from "imurmurhash";
 import { deepSignal } from "deepsignal";
 import defaultImageUrl from "./assets/christmas-frame-card.jpg";
 import entries from "./assets/entries.json";
+import type { Board, Boards, Settings, SettingsSignals } from "./types.ts";
 
-/** @type {SettingsSignals} */
-export const settings = deepSignal({
+export const settings: SettingsSignals = deepSignal<Settings>({
 	title: "SeattleJS Holiday Party 2023",
 	description:
 		"Find someone who matches each description. Write their name in the box (or otherwise mark the box).",
@@ -16,31 +16,26 @@ export const settings = deepSignal({
 	backgroundImageUrl: defaultImageUrl,
 });
 
-/** @type {(settings: SettingsSignals) => Settings} */
-export function unsignalSettings(settings) {
+export function unsignalSettings(settings: SettingsSignals): Settings {
 	return JSON.parse(JSON.stringify(settings));
 }
 
-/** @type {(grid: Settings["grid"]) => number} */
-function getGridSize(grid) {
+function getGridSize(grid: Settings["grid"]): number {
 	if (grid === "5x5") return 25;
 	throw new Error(`Unknown grid: ${grid}`);
 }
 
 const defaultRng = () => Math.random();
 
-/** @type {(settings: Settings, rng?: () => number) => Board} */
-function generateBoard(settings, rng = defaultRng) {
+function generateBoard(settings: Settings, rng = defaultRng): Board {
 	const boardHash = MurmurHash3();
 
-	/** @type {Set<number>} */
-	const usedIndices = new Set();
+	const usedIndices = new Set<number>();
 	const size = getGridSize(settings.grid);
 	const freeSpaceIndex =
 		settings.freeSpaceText !== "" ? Math.floor(size / 2) : -1;
 
-	/** @type {string[]} */
-	const entries = [];
+	const entries: string[] = [];
 
 	for (let j = 0; j < size; j++) {
 		if (freeSpaceIndex === j) {
@@ -63,8 +58,10 @@ function generateBoard(settings, rng = defaultRng) {
 	return { hash: boardHash.result().toString(16), entries, freeSpaceIndex };
 }
 
-/** @type {(settings: Settings) => { warnings: string[], errors: string[] }} */
-export function validateBoardSettings(settings) {
+export function validateBoardSettings(settings: Settings): {
+	warnings: string[];
+	errors: string[];
+} {
 	const size = getGridSize(settings.grid);
 	const freeSpaceIndex =
 		settings.freeSpaceText !== "" ? Math.floor(size / 2) : -1;
@@ -72,8 +69,8 @@ export function validateBoardSettings(settings) {
 	// Calculate how many unique entries we need
 	const entriesNeeded = freeSpaceIndex >= 0 ? size - 1 : size;
 
-	const warnings = [];
-	const errors = [];
+	const warnings: string[] = [];
+	const errors: string[] = [];
 
 	// Find duplicate entries and add an error with the duplicates
 	const uniqueEntries = new Set(settings.entries);
@@ -99,19 +96,15 @@ export function validateBoardSettings(settings) {
 	return { warnings, errors };
 }
 
-/** @type {(settings: Settings, rng?: () => number) => Boards} */
-export function generateBoards(settings, rng) {
+export function generateBoards(settings: Settings, rng?: () => number): Boards {
 	const { errors } = validateBoardSettings(settings);
 	if (errors.length > 0) {
 		throw new AggregateError(errors);
 	}
 
-	/** @type {Record<string, number>} */
-	const duplicates = {};
-	/** @type {Set<string>} */
-	const boardIds = new Set();
-	/** @type {Board[]} */
-	const boards = [];
+	const duplicates: Record<string, number> = {};
+	const boardIds = new Set<string>();
+	const boards: Board[] = [];
 
 	settings = {
 		...settings,
@@ -139,8 +132,7 @@ export function generateBoards(settings, rng) {
 	return { boards, metadata: { duplicates } };
 }
 
-/** @type {(boardIds: Set<string>, boards: Board[]) => void} */
-function debugDuplicates(boardIds, boards) {
+function debugDuplicates(boardIds: Set<string>, boards: Board[]): void {
 	const otherIdsArray = localStorage.getItem("duplicates")?.split(",") ?? [];
 	const otherIds = new Set(otherIdsArray);
 

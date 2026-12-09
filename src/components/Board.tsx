@@ -1,7 +1,13 @@
-import { useResizeText } from "../utils/useResizeText";
+import type { JSX } from "preact";
+import { useResizeText } from "../utils/useResizeText.ts";
+import type { Board as BoardData, Settings } from "../types.ts";
 
-/** @param {{ settings: Settings; board: Board; }} props */
-export function Board({ settings, board }) {
+interface BoardProps {
+	settings: Settings;
+	board: BoardData;
+}
+
+export function Board({ settings, board }: BoardProps): JSX.Element {
 	let gridComponent;
 	if (settings.grid === "5x5") {
 		gridComponent = (
@@ -32,8 +38,12 @@ export function Board({ settings, board }) {
 	);
 }
 
-/** @type {(props: { board: Board, isHumanBingo: boolean }) => any} */
-function TwentyFiveGrid({ board, isHumanBingo }) {
+interface GridProps {
+	board: BoardData;
+	isHumanBingo: boolean;
+}
+
+function TwentyFiveGrid({ board, isHumanBingo }: GridProps) {
 	const rows = [0, 1, 2, 3, 4];
 	const cols = [0, 1, 2, 3, 4];
 
@@ -61,8 +71,13 @@ function TwentyFiveGrid({ board, isHumanBingo }) {
 	);
 }
 
-/** @param {{ entry: string; isFreeSpace: boolean; isHumanBingo: boolean }} props */
-function Cell({ entry, isFreeSpace, isHumanBingo }) {
+interface CellProps {
+	entry: string;
+	isFreeSpace: boolean;
+	isHumanBingo: boolean;
+}
+
+function Cell({ entry, isFreeSpace, isHumanBingo }: CellProps) {
 	const [ref, fontSize] = useResizeText(entry, isHumanBingo ? 3 : 5);
 
 	return (
@@ -80,7 +95,6 @@ function Cell({ entry, isFreeSpace, isHumanBingo }) {
 	);
 }
 
-/** @type {(props: { board: Board, isHumanBingo: boolean }) => any} */
-export function ThirtySixGrid() {
+export function ThirtySixGrid(_props: GridProps): JSX.Element {
 	throw new Error("Not implemented");
 }

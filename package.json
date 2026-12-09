@@ -1,44 +1,46 @@
 {
-  "name": "preact-starter",
+  "name": "bingo-card-creator",
   "type": "module",
   "version": "1.0.0",
-  "description": "Barebones starter for a preact project",
+  "description": "Generate printable bingo cards from a list of statements",
   "main": "dist/index.js",
   "scripts": {
     "build": "vite build",
     "serve": "vite preview",
     "start": "vite",
-    "lint": "npm run tsc && npm run check-format",
-    "check-format": "prettier --no-error-on-unmatched-pattern --check **/*.{js,jsx,ts,tsx,css,md,html,yml,yaml,json}",
-    "format": "prettier --no-error-on-unmatched-pattern --write **/*.{js,jsx,ts,tsx,css,md,html,yml,yaml,json}",
-    "tsc": "tsc -p jsconfig.json --noEmit",
-    "prepare": "husky install",
-    "nano-staged": "nano-staged"
+    "test": "vitest",
+    "lint": "pnpm run tsc && pnpm run check-format",
+    "tsc": "tsc -b tsconfig.json",
+    "check-format": "prettier --ignore-unknown --check .",
+    "format": "prettier --ignore-unknown --write .",
+    "prepare": "node scripts/prepare.ts"
+  },
+  "nano-staged": {
+    "*": "prettier --ignore-unknown --write --"
   },
   "author": "Andre Wiggins",
   "license": "MIT",
-  "nano-staged": {
-    "**/*.{js,jsx,ts,tsx,css,md,html,yml,yaml,json}": [
-      "prettier --write"
-    ]
-  },
   "dependencies": {
-    "@preact/signals": "^1.2.2",
-    "deepsignal": "^1.3.6",
+    "@preact/signals": "^2.11.4",
+    "deepsignal": "^1.6.0",
     "imurmurhash": "^0.1.4",
-    "preact": "^10.19.3"
+    "preact": "^10.29.8"
   },
   "devDependencies": {
-    "@preact/preset-vite": "^2.10.1",
+    "@preact/preset-vite": "2.10.6",
     "@types/babel__core": "^7.20.5",
     "@types/imurmurhash": "^0.1.4",
-    "husky": "^9.1.7",
-    "nano-staged": "^0.8.0",
-    "prettier": "^3.4.0",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.5"
+    "@types/node": "^26.6.3",
+    "@vitest/coverage-v8": "4.1.10",
+    "happy-dom": "^21.0.4",
+    "nano-staged": "^1.0.2",
+    "prettier": "^3.9.6",
+    "typescript": "7.0.2",
+    "vite": "8.2.6",
+    "vitest": "4.1.10"
   },
   "volta": {
-    "node": "24.1.0"
-  }
+    "node": "26.10.0"
+  },
+  "packageManager": "pnpm@12.9.1"
 }

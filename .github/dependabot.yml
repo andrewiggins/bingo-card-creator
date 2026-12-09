@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Dependabot uses the npm ecosystem for pnpm manifests and lockfiles.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-and-yarn:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Keep SHA-pinned actions up to date.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait before adopting brand-new releases, a bit longer than the 5-day
+    # minimumReleaseAge used for npm dependencies.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]

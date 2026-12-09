@@ -1,10 +1,16 @@
+import type { Signal } from "@preact/signals";
+import type { JSX } from "preact";
 import { useCallback, useId } from "preact/hooks";
+import type { Settings as SettingsData, SettingsSignals } from "../types.ts";
 
-/** @type {Set<Settings["grid"]>} */
-const gridChoices = new Set(["5x5"]);
+const gridChoices = new Set<SettingsData["grid"]>(["5x5"]);
 
-/** @param {{ settings: SettingsSignals; onGenerate(): void }} props */
-export function Settings({ settings, onGenerate }) {
+interface SettingsProps {
+	settings: SettingsSignals;
+	onGenerate(): void;
+}
+
+export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
 	return (
 		<div class="settings-form">
 			<TextField name="title" label="Title" signal={settings.$title} />
@@ -37,12 +43,16 @@ export function Settings({ settings, onGenerate }) {
 	);
 }
 
-/** @param {{ name: string; label: string; signal: Signal<string> | undefined; }} props */
-function TextField({ name, label, signal }) {
+interface FieldProps<T> {
+	name: string;
+	label: string;
+	signal: Signal<T> | undefined;
+}
+
+function TextField({ name, label, signal }: FieldProps<string>) {
 	const id = useId();
 
-	/** @type {preact.JSX.InputEventHandler<HTMLInputElement>} */
-	const onInput = useCallback(
+	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
 		(e) => {
 			if (!signal) return;
 			signal.value = e.currentTarget.value;
@@ -58,12 +68,10 @@ function TextField({ name, label, signal }) {
 	);
 }
 
-/** @param {{ name: string; label: string; signal: Signal<number> | undefined; }} props */
-function NumberField({ name, label, signal }) {
+function NumberField({ name, label, signal }: FieldProps<number>) {
 	const id = useId();
 
-	/** @type {preact.JSX.InputEventHandler<HTMLInputElement>} */
-	const onInput = useCallback(
+	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
 		(e) => {
 			if (!signal) return;
 			signal.value = e.currentTarget.valueAsNumber;
@@ -85,12 +93,10 @@ function NumberField({ name, label, signal }) {
 	);
 }
 
-/** @param {{ name: string; label: string; signal: Signal<string[]> | undefined; }} props */
-function EntriesField({ name, label, signal }) {
+function EntriesField({ name, label, signal }: FieldProps<string[]>) {
 	const id = useId();
 
-	/** @type {preact.JSX.InputEventHandler<HTMLTextAreaElement>} */
-	const onInput = useCallback(
+	const onInput = useCallback<JSX.InputEventHandler<HTMLTextAreaElement>>(
 		(e) => {
 			if (!signal) return;
 			signal.value = e.currentTarget.value.split("\n");
@@ -116,8 +122,13 @@ function EntriesField({ name, label, signal }) {
 	);
 }
 
-/** @param {{ name: string; label: string; choices: Set<string>; }} props */
-function Choice({ name, label, choices }) {
+interface ChoiceProps {
+	name: string;
+	label: string;
+	choices: Set<string>;
+}
+
+function Choice({ name, label, choices }: ChoiceProps) {
 	const id = useId();
 
 	const options = [...choices].map((choice) => (

@@ -1,12 +1,13 @@
-import { Settings } from "./Settings.jsx";
-import { settings, unsignalSettings } from "../model.js";
+import type { JSX } from "preact";
 import { useCallback, useState } from "preact/hooks";
-import { Boards } from "./Boards.jsx";
-import { PreviewBoards } from "./PreviewBoards";
+import { settings, unsignalSettings } from "../model.ts";
+import { Boards } from "./Boards.tsx";
+import { PreviewBoards } from "./PreviewBoards.tsx";
+import { Settings } from "./Settings.tsx";
 
 const initialCommittedSettings = unsignalSettings(settings);
 
-export function App() {
+export function App(): JSX.Element {
 	const [committedSettings, setCommittedSettings] = useState(
 		initialCommittedSettings,
 	);
