@@ -48,8 +48,11 @@ export const Boards: FunctionComponent<BoardsProps> = memo(function Boards({
 	}
 
 	const boardJsx: JSX.Element[] = [];
-	for (let board of boardData.boards) {
-		boardJsx.push(<Board key={board.hash} settings={settings} board={board} />);
+	for (let i = 0; i < boardData.boards.length; i++) {
+		const board = boardData.boards[i];
+		boardJsx.push(
+			<Board key={`${board.hash}-${i}`} settings={settings} board={board} />,
+		);
 	}
 
 	return (
