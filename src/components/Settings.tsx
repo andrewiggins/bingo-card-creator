@@ -1,6 +1,7 @@
 import type { Signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useCallback, useId } from "preact/hooks";
+import { MAX_BOARD_COUNT } from "../constants.ts";
 import { createEntryGroup } from "../model.ts";
 import type {
 	EntryGroup,
@@ -14,9 +15,14 @@ const gridChoices = new Set<SettingsData["grid"]>(["5x5"]);
 interface SettingsProps {
 	settings: SettingsSignals;
 	onGenerate(): void;
+	onReset(): void;
 }
 
-export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
+export function Settings({
+	settings,
+	onGenerate,
+	onReset,
+}: SettingsProps): JSX.Element {
 	return (
 		<div class="settings-form">
 			<TextField name="title" label="Title" signal={settings.$title} />
@@ -35,6 +41,7 @@ export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
 				name="count"
 				label="Number of boards"
 				min={1}
+				max={MAX_BOARD_COUNT}
 				signal={settings.$count}
 			/>
 			<TextField
@@ -43,9 +50,15 @@ export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
 				signal={settings.$backgroundImageUrl}
 			/>
 			<EntryGroupsField settings={settings} />
-			<div>
-				<button onClick={onGenerate}>Generate</button>
+			<div class="settings-actions">
+				<button type="button" onClick={onGenerate}>
+					Generate
+				</button>
+				<button type="button" onClick={onReset}>
+					Reset to defaults
+				</button>
 			</div>
+			<p class="field-help">Your settings are saved in this browser.</p>
 		</div>
 	);
 }
@@ -77,10 +90,17 @@ function TextField({ name, label, signal }: FieldProps<string>) {
 
 interface NumberFieldProps<T extends number | null> extends FieldProps<T> {
 	min?: number;
+	max?: number;
 	placeholder?: string;
 }
 
-function NumberField({ name, label, signal, min }: NumberFieldProps<number>) {
+function NumberField({
+	name,
+	label,
+	signal,
+	min,
+	max,
+}: NumberFieldProps<number>) {
 	const id = useId();
 
 	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
@@ -99,6 +119,7 @@ function NumberField({ name, label, signal, min }: NumberFieldProps<number>) {
 				id={id}
 				name={name}
 				min={min}
+				max={max}
 				value={signal}
 				onInput={onInput}
 			/>
