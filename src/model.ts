@@ -119,11 +119,15 @@ export function getAllEntries(settings: Settings): string[] {
 
 const defaultRng = () => Math.random();
 
-/** Removes and returns a random item from `items`. */
-function takeRandom<T>(items: T[], rng: () => number): T {
-	const index = Math.floor(rng() * items.length);
-	const [item] = items.splice(index, 1);
-	return item as T;
+/**
+ * Removes the item at `index` by moving the last item into its place. This is
+ * O(1) and allocation-free, but doesn't preserve order.
+ */
+function swapRemove<T>(items: T[], index: number): T {
+	const item = items[index] as T;
+	items[index] = items[items.length - 1] as T;
+	items.pop();
+	return item;
 }
 
 function shuffle<T>(items: T[], rng: () => number): void {
@@ -143,43 +147,64 @@ function generateBoard(
 	const freeSpaceIndex = getFreeSpaceIndex(settings, size);
 	const squaresNeeded = freeSpaceIndex >= 0 ? size - 1 : size;
 
-	const remaining = groups.map((group) => [...group.entries]);
-	const counts = groups.map(() => 0);
 	const picked: string[] = [];
+	// Entries that can still be picked, as parallel arrays to avoid allocating
+	// an object per entry.
+	const availableEntries: string[] = [];
+	const availableGroups: number[] = [];
+	const counts: number[] = [];
 
 	// First satisfy each group's minimum...
-	groups.forEach((group, i) => {
+	for (let g = 0; g < groups.length; g++) {
+		const group = groups[g];
+		const pool = group.entries.slice();
 		for (let n = 0; n < group.min; n++) {
-			picked.push(takeRandom(remaining[i], rng));
-			counts[i]++;
+			picked.push(swapRemove(pool, Math.floor(rng() * pool.length)));
 		}
-	});
+
+		counts.push(group.min);
+		if (group.min >= group.max) continue;
+
+		for (const entry of pool) {
+			availableEntries.push(entry);
+			availableGroups.push(g);
+		}
+	}
 
 	// ...then fill the rest at random from groups that haven't hit their maximum.
 	while (picked.length < squaresNeeded) {
-		const available: { entry: string; group: number }[] = [];
-		groups.forEach((group, i) => {
-			if (counts[i] >= group.max) return;
-			for (const entry of remaining[i]) available.push({ entry, group: i });
-		});
+		const index = Math.floor(rng() * availableEntries.length);
+		const g = availableGroups[index];
+		picked.push(swapRemove(availableEntries, index));
+		swapRemove(availableGroups, index);
 
-		const { entry, group } = takeRandom(available, rng);
-		remaining[group].splice(remaining[group].indexOf(entry), 1);
-		counts[group]++;
-		picked.push(entry);
+		counts[g]++;
+		if (counts[g] >= groups[g].max) {
+			// This group is full, so drop its remaining entries.
+			let write = 0;
+			for (let read = 0; read < availableEntries.length; read++) {
+				if (availableGroups[read] === g) continue;
+				availableEntries[write] = availableEntries[read];
+				availableGroups[write] = availableGroups[read];
+				write++;
+			}
+			availableEntries.length = write;
+			availableGroups.length = write;
+		}
 	}
 
 	// Shuffle so required squares don't always land in the first cells.
 	shuffle(picked, rng);
 
 	const entries: string[] = [];
+	let pickedIndex = 0;
 	for (let j = 0; j < size; j++) {
 		if (freeSpaceIndex === j) {
 			entries.push(settings.freeSpaceText);
 			continue;
 		}
 
-		const entry = picked.shift() as string;
+		const entry = picked[pickedIndex++];
 		entries.push(entry);
 		boardHash.hash(entry);
 	}
