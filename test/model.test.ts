@@ -73,7 +73,7 @@ describe("default settings", () => {
 	it("generates valid boards", () => {
 		const plain = unsignalSettings(settings);
 		expect(validateBoardSettings(plain).errors).toEqual([]);
-		expect(new Set(getAllEntries(plain)).size).toBe(86);
+		expect(new Set(getAllEntries(plain)).size).toBe(90);
 	});
 });
 

@@ -10,19 +10,24 @@
 			"Has run an LLM locally on their laptop",
 			"Has run AI in the browser",
 			"Has \"vibe coded\" an entire app",
-			"Has run 3+ AI agents at once",
+			"Has let a Ralph loop run overnight",
 			"Has written an AI agent skill",
 			"Has shipped an AI feature",
-			"Used AI to learn a new language",
+			"Has tried bb, the agentic IDE",
 			"Caught AI inventing an API",
-			"Has built a chatbot for family",
+			"Has used T3 Code",
 			"Has written evals for an AI feature",
 			"Refuses to use AI coding tools",
-			"Has had AI explain legacy code",
-			"Lets AI run in their terminal",
+			"Has tried OpenCode",
+			"Uses Claude Code or Codex daily",
 			"Has used AI to write tests",
-			"Has made AI images for work",
+			"Has tried Karpathy's autoresearch",
 			"Has had AI review their pull request",
+			"Has written an AGENTS.md file",
+			"Hit an AI usage limit this week",
+			"Pays for 2+ AI coding plans",
+			"Has run agents in git worktrees",
+			"Has coded from their phone with AI",
 			"Has upgraded a project to TypeScript 7",
 			"Runs .ts files directly in Node",
 			"Has used the Temporal API",
@@ -98,7 +103,8 @@
 			"Has used FingerprintJS",
 			"Has fought bots on their site",
 			"Has dealt with account takeover",
-			"Has detected AI agents on a site"
+			"Has detected AI agents on a site",
+			"Has stopped fake account signups"
 		]
 	},
 	{
@@ -107,14 +113,12 @@
 		"minPerBoard": 1,
 		"maxPerBoard": null,
 		"entries": [
-			"Does both design and code",
-			"Has built a design system",
-			"Has a favorite coding font",
-			"Has built a custom keyboard",
-			"Has made ASCII art for the web",
+			"Has used Terminal Graph",
+			"Has played Neblis",
+			"Has been to an INTDEV event",
 			"Is active on Bluesky",
-			"Has worked at a design studio",
-			"Has been to an INTDEV event"
+			"Codes in the Server Mono font",
+			"Has used diagram.page"
 		]
 	}
 ]
