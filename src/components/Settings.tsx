@@ -34,6 +34,7 @@ export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
 			<NumberField
 				name="count"
 				label="Number of boards"
+				min={1}
 				signal={settings.$count}
 			/>
 			<TextField
