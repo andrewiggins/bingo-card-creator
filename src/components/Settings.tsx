@@ -1,7 +1,13 @@
 import type { Signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useCallback, useId } from "preact/hooks";
-import type { Settings as SettingsData, SettingsSignals } from "../types.ts";
+import { createEntryGroup } from "../model.ts";
+import type {
+	EntryGroup,
+	Settings as SettingsData,
+	SettingsSignals,
+} from "../types.ts";
+import type { DeepSignal } from "deepsignal";
 
 const gridChoices = new Set<SettingsData["grid"]>(["5x5"]);
 
@@ -35,7 +41,7 @@ export function Settings({ settings, onGenerate }: SettingsProps): JSX.Element {
 				label="Background Image URL"
 				signal={settings.$backgroundImageUrl}
 			/>
-			<EntriesField name="entries" label="Entries" signal={settings.$entries} />
+			<EntryGroupsField settings={settings} />
 			<div>
 				<button onClick={onGenerate}>Generate</button>
 			</div>
@@ -68,7 +74,12 @@ function TextField({ name, label, signal }: FieldProps<string>) {
 	);
 }
 
-function NumberField({ name, label, signal }: FieldProps<number>) {
+interface NumberFieldProps<T extends number | null> extends FieldProps<T> {
+	min?: number;
+	placeholder?: string;
+}
+
+function NumberField({ name, label, signal, min }: NumberFieldProps<number>) {
 	const id = useId();
 
 	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
@@ -86,10 +97,141 @@ function NumberField({ name, label, signal }: FieldProps<number>) {
 				type="number"
 				id={id}
 				name={name}
+				min={min}
 				value={signal}
 				onInput={onInput}
 			/>
 		</div>
+	);
+}
+
+/** A number input where an empty value means `null` (e.g. "no limit"). */
+function OptionalNumberField({
+	name,
+	label,
+	signal,
+	min,
+	placeholder,
+}: NumberFieldProps<number | null>) {
+	const id = useId();
+
+	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
+		(e) => {
+			if (!signal) return;
+			const value = e.currentTarget.valueAsNumber;
+			signal.value = Number.isNaN(value) ? null : value;
+		},
+		[signal],
+	);
+
+	return (
+		<div>
+			<label for={id}>{label}</label>
+			<input
+				type="number"
+				id={id}
+				name={name}
+				min={min}
+				placeholder={placeholder}
+				value={signal?.value ?? ""}
+				onInput={onInput}
+			/>
+		</div>
+	);
+}
+
+interface EntryGroupsFieldProps {
+	settings: SettingsSignals;
+}
+
+function EntryGroupsField({ settings }: EntryGroupsFieldProps) {
+	const groups = settings.entryGroups;
+
+	return (
+		<div class="entry-groups">
+			<h3>Entries</h3>
+			<p class="field-help">
+				Put entries in groups to control how many squares from each group appear
+				on every board. For example, give each sponsor its own group with a
+				minimum of 1.
+			</p>
+			{groups.map((group, index) => (
+				<EntryGroupField
+					key={group.id}
+					group={group}
+					index={index}
+					canRemove={groups.length > 1}
+					onRemove={() => groups.splice(index, 1)}
+				/>
+			))}
+			<div>
+				<button
+					type="button"
+					onClick={() => groups.push(createEntryGroup({ name: "New group" }))}
+				>
+					Add group
+				</button>
+			</div>
+		</div>
+	);
+}
+
+interface EntryGroupFieldProps {
+	group: DeepSignal<EntryGroup>;
+	index: number;
+	canRemove: boolean;
+	onRemove(): void;
+}
+
+function EntryGroupField({
+	group,
+	index,
+	canRemove,
+	onRemove,
+}: EntryGroupFieldProps) {
+	const entryCount = group.entries.filter(
+		(entry) => entry.trim() !== "",
+	).length;
+	const name = group.name.trim() || `Group ${index + 1}`;
+
+	return (
+		<fieldset class="entry-group">
+			<legend>
+				{name} ({entryCount} {entryCount === 1 ? "entry" : "entries"})
+			</legend>
+			<TextField
+				name={`group-${index}-name`}
+				label="Group name"
+				signal={group.$name}
+			/>
+			<div class="entry-group-limits">
+				<NumberField
+					name={`group-${index}-min`}
+					label="Min squares per board"
+					min={0}
+					signal={group.$minPerBoard}
+				/>
+				<OptionalNumberField
+					name={`group-${index}-max`}
+					label="Max squares per board"
+					min={0}
+					placeholder="No limit"
+					signal={group.$maxPerBoard}
+				/>
+			</div>
+			<EntriesField
+				name={`group-${index}-entries`}
+				label="Entries (one per line)"
+				signal={group.$entries}
+			/>
+			{canRemove && (
+				<div>
+					<button type="button" onClick={onRemove}>
+						Remove group
+					</button>
+				</div>
+			)}
+		</fieldset>
 	);
 }
 
@@ -114,7 +256,7 @@ function EntriesField({ name, label, signal }: FieldProps<string[]>) {
 				name={name}
 				value={value}
 				onInput={onInput}
-				rows={10}
+				rows={Math.min(10, Math.max(4, (signal?.value.length ?? 0) + 1))}
 				cols={40}
 				wrap="off"
 			></textarea>

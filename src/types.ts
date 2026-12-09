@@ -3,12 +3,23 @@ import type { DeepSignal } from "deepsignal";
 export interface Settings {
 	title: string;
 	description: string;
-	entries: string[];
+	entryGroups: EntryGroup[];
 	grid: "5x5" | "36-bingo";
 	freeSpaceText: string;
 	humanBingo: boolean;
 	count: number;
 	backgroundImageUrl: string;
+}
+
+export interface EntryGroup {
+	/** Stable identifier used as a UI key. Not shown to users. */
+	id: string;
+	name: string;
+	entries: string[];
+	/** Every board gets at least this many squares from this group. */
+	minPerBoard: number;
+	/** No board gets more than this many squares from this group. `null` means no limit. */
+	maxPerBoard: number | null;
 }
 
 export type SettingsSignals = DeepSignal<Settings>;
