@@ -15,6 +15,11 @@ export interface EntryGroup {
 	/** Stable identifier used as a UI key. Not shown to users. */
 	id: string;
 	name: string;
+	/**
+	 * Image shown in the corner of this group's squares, e.g. a sponsor logo.
+	 * Empty for no badge. Relative URLs resolve against the app's URL.
+	 */
+	badgeImageUrl: string;
 	entries: string[];
 	/** Every board gets at least this many squares from this group. */
 	minPerBoard: number;
@@ -34,5 +39,7 @@ export interface Boards {
 export interface Board {
 	hash: string;
 	entries: string[];
+	/** The index in `Settings.entryGroups` of each cell's group, or -1 for the free space. */
+	groupIndexes: number[];
 	freeSpaceIndex: number;
 }

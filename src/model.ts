@@ -20,6 +20,7 @@ export function createEntryGroup(
 	return {
 		id: `group-${nextGroupId++}`,
 		name: "",
+		badgeImageUrl: "",
 		entries: [],
 		minPerBoard: 0,
 		maxPerBoard: null,
@@ -161,10 +162,12 @@ function swapRemove<T>(items: T[], index: number): T {
 	return item;
 }
 
-function shuffle<T>(items: T[], rng: () => number): void {
-	for (let i = items.length - 1; i > 0; i--) {
+/** Shuffles two parallel arrays in place, keeping their items paired. */
+function shuffleTogether<A, B>(a: A[], b: B[], rng: () => number): void {
+	for (let i = a.length - 1; i > 0; i--) {
 		const j = Math.floor(rng() * (i + 1));
-		[items[i], items[j]] = [items[j] as T, items[i] as T];
+		[a[i], a[j]] = [a[j] as A, a[i] as A];
+		[b[i], b[j]] = [b[j] as B, b[i] as B];
 	}
 }
 
@@ -179,6 +182,7 @@ function generateBoard(
 	const squaresNeeded = freeSpaceIndex >= 0 ? size - 1 : size;
 
 	const picked: string[] = [];
+	const pickedGroups: number[] = [];
 	// Entries that can still be picked, as parallel arrays to avoid allocating
 	// an object per entry.
 	const availableEntries: string[] = [];
@@ -191,6 +195,7 @@ function generateBoard(
 		const pool = group.entries.slice();
 		for (let n = 0; n < group.min; n++) {
 			picked.push(swapRemove(pool, Math.floor(rng() * pool.length)));
+			pickedGroups.push(g);
 		}
 
 		counts.push(group.min);
@@ -207,7 +212,7 @@ function generateBoard(
 		const index = Math.floor(rng() * availableEntries.length);
 		const g = availableGroups[index];
 		picked.push(swapRemove(availableEntries, index));
-		swapRemove(availableGroups, index);
+		pickedGroups.push(swapRemove(availableGroups, index));
 
 		counts[g]++;
 		if (counts[g] >= groups[g].max) {
@@ -225,22 +230,31 @@ function generateBoard(
 	}
 
 	// Shuffle so required squares don't always land in the first cells.
-	shuffle(picked, rng);
+	shuffleTogether(picked, pickedGroups, rng);
 
 	const entries: string[] = [];
+	const groupIndexes: number[] = [];
 	let pickedIndex = 0;
 	for (let j = 0; j < size; j++) {
 		if (freeSpaceIndex === j) {
 			entries.push(settings.freeSpaceText);
+			groupIndexes.push(-1);
 			continue;
 		}
 
-		const entry = picked[pickedIndex++];
+		const entry = picked[pickedIndex];
 		entries.push(entry);
+		groupIndexes.push(pickedGroups[pickedIndex]);
+		pickedIndex++;
 		boardHash.hash(entry);
 	}
 
-	return { hash: boardHash.result().toString(16), entries, freeSpaceIndex };
+	return {
+		hash: boardHash.result().toString(16),
+		entries,
+		groupIndexes,
+		freeSpaceIndex,
+	};
 }
 
 export function validateBoardSettings(settings: Settings): {

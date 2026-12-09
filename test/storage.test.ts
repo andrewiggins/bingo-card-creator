@@ -87,6 +87,7 @@ describe("saveSettings and loadSettings", () => {
 			{
 				id: expect.any(String),
 				name: "Only",
+				badgeImageUrl: "",
 				entries: ["a", "b"],
 				minPerBoard: 0,
 				maxPerBoard: 1,
@@ -152,6 +153,21 @@ describe("saveSettings and loadSettings", () => {
 			minPerBoard: 0,
 			maxPerBoard: null,
 		});
+	});
+
+	it("round-trips a group's badge and defaults a missing badge to none", () => {
+		const changed = createDefaultSettings();
+		changed.entryGroups[1]!.badgeImageUrl = "https://example.com/logo.png";
+		saveSettings(changed, createDefaultSettings());
+		expect(load().entryGroups[1]!.badgeImageUrl).toBe(
+			"https://example.com/logo.png",
+		);
+
+		store({
+			version: 1,
+			settings: { entryGroups: [{ name: "G", entries: ["a"] }] },
+		});
+		expect(load().entryGroups[0]!.badgeImageUrl).toBe("");
 	});
 
 	it("keeps working when localStorage throws", () => {
