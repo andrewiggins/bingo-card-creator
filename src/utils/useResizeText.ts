@@ -44,11 +44,14 @@ export function useResizeText(
 		const maxHeight = maxLines * lineHeight * parseFloat(initialFontSize);
 		const minFontSize = 10;
 
+		// Text overflows when it has too many lines, or when a single long word
+		// (like "WebAssembly") is wider than the cell and gets clipped.
+		const overflows = () =>
+			span.getBoundingClientRect().height > maxHeight ||
+			span.scrollWidth > span.clientWidth;
+
 		let fontSize = parseFloat(initialFontSize);
-		while (
-			span.getBoundingClientRect().height > maxHeight &&
-			fontSize > minFontSize
-		) {
+		while (overflows() && fontSize > minFontSize) {
 			fontSize--;
 			span.style.fontSize = `${fontSize}px`;
 		}
