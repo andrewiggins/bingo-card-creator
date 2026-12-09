@@ -114,15 +114,27 @@ Chromium):
 
 ## Git and pull requests
 
-- PRs are squash-merged. Start each branch from the latest `main` and keep
+- PRs are squash-merged. Start each independent branch from the latest `main` and keep
   one change per PR.
-- **Avoid stacked PRs.** When the base PR merges and its branch is deleted,
-  GitHub closes the stacked PR and won't reopen or retarget it. If you must
-  stack, retarget the PR to `main` before the base PR merges.
-- After a base PR is squash-merged, merging `main` into a branch built on it
+- **Stack dependent PRs with [`gh stack`](https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands)**
+  (`gh extension install github/gh-stack`) instead of hand-managing base
+  branches. It sets each PR's base, keeps the stack linked on GitHub, and
+  rebases the remaining branches after a lower PR is squash-merged:
+  - `gh stack init <branch>` starts a stack on `main`. `gh stack add <branch>`
+    adds a layer on top. Commit normally in between.
+  - `gh stack submit` pushes every branch and creates or updates the PRs, with
+    each PR based on the one below it.
+  - After a PR in the stack merges, run `gh stack sync`. It rebases the rest
+    of the stack onto the new base, drops the merged commits, and pushes with
+    `--force-with-lease`. Force-pushing stack branches this way is expected.
+  - Navigate with `gh stack up`, `down`, `top`, `bottom` and `view`.
+- Without `gh stack`, two things go wrong. When a base PR merges and its
+  branch is deleted, GitHub closes the PR stacked on it and won't reopen or
+  retarget it. And merging `main` into the upper branch after a squash merge
   causes add/add conflicts, because git can't tell the work already landed.
-  Instead, cherry-pick only the branch's own commits onto `main`, then use
-  that result to resolve the merge.
+  If `gh stack` isn't available, retarget the upper PR to `main` before the
+  base PR merges. Then cherry-pick only the upper branch's own commits onto
+  `main`, and use that result to resolve the merge.
 - PR descriptions use **Changes** and **Testing** sections. Include measured
   numbers for performance work, and say what was checked in a browser.
 - **Screenshots in PRs:** the GitHub API can't upload images. Commit the image
