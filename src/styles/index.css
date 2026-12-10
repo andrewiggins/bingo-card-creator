@@ -54,7 +54,7 @@
    Not the preview boards, which are on screen at load. */
 .all-boards .board {
 	content-visibility: auto;
-	contain-intrinsic-block-size: auto 680px;
+	contain-intrinsic-block-size: auto 720px;
 }
 
 .board > * {
