@@ -1,0 +1,495 @@
+/* The app around the boards: toolbar, settings panel, preview and dialogs.
+   Screen only, so print keeps using index.css and print.css alone. */
+
+@media screen {
+	:root {
+		color-scheme: light;
+		--bg: #f5efe4;
+		--table: #e9e0cf;
+		--panel: #fffcf6;
+		--field: #ffffff;
+		--ink: #221e19;
+		--muted: #6b6255;
+		--line: #e2d8c6;
+		--line-strong: #cbbda5;
+		--pine: #1d4636;
+		--pine-ink: #eef4ef;
+		--gold: #f2c14e;
+		--berry: #b8283c;
+		--berry-hover: #9e1f32;
+		--focus: #1f6fd1;
+		--bar-height: 3.75rem;
+		--radius: 0.625rem;
+		--font-ui: "Instrument Sans Variable", system-ui, sans-serif;
+	}
+
+	body {
+		margin: 0;
+		background: var(--bg);
+		color: var(--ink);
+		font-family: var(--font-ui);
+		line-height: 1.5;
+	}
+
+	h1,
+	h2 {
+		text-wrap: balance;
+	}
+
+	:where(button, input, select, textarea, summary):focus-visible {
+		outline: 3px solid var(--focus);
+		outline-offset: 2px;
+	}
+
+	/* Buttons */
+	.button {
+		font: 600 0.9375rem/1.2 var(--font-ui);
+		padding: 0.6rem 1rem;
+		border-radius: 999px;
+		border: 1px solid transparent;
+		cursor: pointer;
+		white-space: nowrap;
+		transition:
+			background-color 0.15s,
+			border-color 0.15s;
+	}
+	.button.primary {
+		background: var(--berry);
+		color: #fff;
+	}
+	.button.primary:hover {
+		background: var(--berry-hover);
+	}
+	.button.secondary {
+		background: rgb(255 255 255 / 0.1);
+		border-color: rgb(255 255 255 / 0.25);
+		color: var(--pine-ink);
+	}
+	.button.secondary:hover {
+		background: rgb(255 255 255 / 0.18);
+	}
+	/* Generate stands out once the settings no longer match the boards. */
+	.button.attention {
+		background: var(--gold);
+		color: var(--ink);
+	}
+	.button.ghost {
+		background: transparent;
+		border-color: currentColor;
+		color: inherit;
+	}
+	.button.quiet {
+		background: var(--panel);
+		border-color: var(--line-strong);
+		color: var(--ink);
+		font-size: 0.875rem;
+		padding: 0.45rem 0.9rem;
+	}
+	.button.quiet:hover {
+		border-color: var(--muted);
+	}
+	.button.danger {
+		background: var(--berry);
+		color: #fff;
+	}
+
+	/* Toolbar */
+	.app-bar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		min-block-size: var(--bar-height);
+		padding: 0.5rem clamp(1rem, 2vw, 1.5rem);
+		box-sizing: border-box;
+		background: var(--pine);
+		color: var(--pine-ink);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-inline-end: auto;
+	}
+	.brand-mark {
+		display: grid;
+		place-items: center;
+		inline-size: 2rem;
+		aspect-ratio: 1;
+		border-radius: 0.5rem;
+		background: var(--gold);
+		color: var(--pine);
+		font-weight: 800;
+		font-size: 1.125rem;
+	}
+	.app-bar h1 {
+		margin: 0;
+		font-size: 1.0625rem;
+		font-weight: 650;
+	}
+	.saved-note {
+		margin: 0;
+		font-size: 0.8125rem;
+		color: rgb(238 244 239 / 0.75);
+	}
+	.app-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.app-actions .ghost {
+		border-color: rgb(255 255 255 / 0.35);
+	}
+
+	/* Settings panel beside the preview */
+	.workspace {
+		display: grid;
+		grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr);
+		align-items: start;
+	}
+	.settings-panel {
+		position: sticky;
+		top: var(--bar-height);
+		max-block-size: calc(100dvh - var(--bar-height));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		box-sizing: border-box;
+		padding: 0.5rem 1.25rem 2.5rem;
+		background: var(--panel);
+		border-inline-end: 1px solid var(--line);
+	}
+	.settings-panel h2 {
+		font-size: 1.25rem;
+		font-weight: 700;
+		margin: 1.25rem 0 0.25rem;
+	}
+	.settings-panel label {
+		display: block;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		margin: 0.85rem 0 0.3rem;
+	}
+	.settings-panel :where(input, select, textarea) {
+		box-sizing: border-box;
+		inline-size: 100%;
+		font: 1rem/1.4 var(--font-ui);
+		padding: 0.5rem 0.65rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--field);
+		color: var(--ink);
+	}
+	.settings-panel textarea {
+		font-size: 0.875rem;
+		line-height: 1.6;
+		resize: vertical;
+	}
+	.card-settings {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 0.75rem;
+	}
+	/* Title, description and the image URLs get the full width. */
+	.card-settings
+		> :is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7)) {
+		grid-column: 1 / -1;
+	}
+	.field-help {
+		font-size: 0.875rem;
+		color: var(--muted);
+		margin: 0 0 0.85rem;
+		text-wrap: pretty;
+	}
+
+	/* Entry groups as disclosure cards */
+	.entry-group {
+		background: var(--field);
+		border: 1px solid var(--line);
+		border-radius: 0.875rem;
+		margin-block-end: 0.6rem;
+	}
+	.entry-group[open] {
+		border-color: var(--line-strong);
+		box-shadow: 0 0.5rem 1.5rem -1rem rgb(60 40 20 / 0.45);
+	}
+	.entry-group summary {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.6rem;
+		padding: 0.75rem 0.9rem;
+		list-style: none;
+		cursor: pointer;
+		border-radius: inherit;
+	}
+	.entry-group summary::-webkit-details-marker {
+		display: none;
+	}
+	/* A chevron right before the label: points right when closed, down when open. */
+	.entry-group summary::before {
+		content: "";
+		flex-shrink: 0;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		margin-inline: 0.1rem 0.15rem;
+		border-inline-end: 2px solid currentColor;
+		border-block-end: 2px solid currentColor;
+		rotate: -45deg;
+	}
+	.entry-group summary:dir(rtl)::before {
+		rotate: 135deg;
+	}
+	.entry-group[open] > summary::before {
+		rotate: 45deg;
+	}
+	.entry-group-name {
+		font-weight: 700;
+	}
+	.entry-group-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.chip {
+		font-size: 0.75rem;
+		padding: 0.1rem 0.55rem;
+		border-radius: 999px;
+		background: #f1e9dc;
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	/* Same 36x24 box as the board badges, so logos compare at a glance. */
+	.entry-group-summary-badge {
+		margin-inline-start: auto;
+		max-inline-size: 36px;
+		max-block-size: 24px;
+		inline-size: auto;
+		block-size: auto;
+	}
+	.entry-group-body {
+		padding: 0 0.9rem 0.9rem;
+		border-block-start: 1px solid var(--line);
+	}
+	.entry-group-badge {
+		display: flex;
+		align-items: flex-end;
+		gap: 0.6rem;
+	}
+	.entry-group-badge > div {
+		flex: 1;
+	}
+	.entry-group-badge-preview {
+		block-size: 24px;
+		max-inline-size: 48px;
+		object-fit: contain;
+		margin-block-end: 0.55rem;
+	}
+	.entry-group-limits {
+		display: flex;
+		gap: 0.75rem;
+	}
+	.entry-group-limits > * {
+		flex: 1;
+	}
+	.remove-group {
+		margin-block-start: 0.85rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: 600 0.875rem var(--font-ui);
+		color: var(--berry);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	.add-group {
+		margin-block-start: 0.25rem;
+		padding: 0.55rem 1rem;
+		border: 1px dashed var(--line-strong);
+		border-radius: 999px;
+		background: transparent;
+		font: 600 0.875rem var(--font-ui);
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.add-group:hover {
+		border-color: var(--muted);
+	}
+
+	/* Slide open and closed where supported; otherwise the cards toggle instantly. */
+	.entry-group::details-content {
+		interpolate-size: allow-keywords;
+		overflow: clip;
+		contain: layout;
+	}
+	.entry-group:not([open])::details-content {
+		block-size: 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.entry-group summary::before {
+			transition: rotate 0.2s;
+		}
+		.entry-group::details-content {
+			transition:
+				block-size 0.25s ease-in-out,
+				content-visibility 0.25s allow-discrete;
+		}
+	}
+
+	/* Preview: one landscape sheet, scaled to fit */
+	.preview {
+		padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 2rem;
+		background:
+			radial-gradient(
+					circle at 1px 1px,
+					rgb(60 40 20 / 0.12) 1px,
+					transparent 0
+				)
+				0 0 / 1.25rem 1.25rem,
+			var(--table);
+		min-block-size: calc(100dvh - var(--bar-height));
+		box-sizing: border-box;
+	}
+	.preview-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		margin-block-end: 1rem;
+	}
+	.preview-head h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+	.preview-hint {
+		margin: 0 auto 0 0;
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	.sheet-frame {
+		--sheet-scale: 0.6;
+		max-inline-size: 11in;
+		margin-inline: auto;
+	}
+	.sheet {
+		box-sizing: border-box;
+		inline-size: 11in;
+		block-size: 8.5in;
+		/* Matches print: .boards is 11in minus one margin wide, and its last
+		   board ends a gap short of that, leaving equal margins. */
+		padding: var(--print-margin) 0 0 var(--print-margin);
+		background: #fff;
+		border-radius: 3px;
+		box-shadow:
+			0 1px 2px rgb(60 40 20 / 0.2),
+			0 1.5rem 3rem -1.5rem rgb(60 40 20 / 0.5);
+		transform: scale(var(--sheet-scale));
+		transform-origin: top left;
+		/* The transform doesn't change layout size, so take back the space it frees. */
+		margin-block-end: calc(8.5in * (var(--sheet-scale) - 1));
+		margin-inline-end: calc(11in * (var(--sheet-scale) - 1));
+	}
+	/* All generated boards, below the workspace */
+	.all-boards {
+		padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem;
+		border-block-start: 1px solid var(--line);
+		overflow-x: auto;
+	}
+	.all-boards-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 1rem;
+		max-inline-size: 11in;
+		margin: 0 auto 1rem;
+	}
+	.all-boards-head h2 {
+		margin: 0;
+		font-size: clamp(1.375rem, 1rem + 1vw, 1.75rem);
+	}
+	.all-boards-head p {
+		margin: 0;
+		color: var(--muted);
+	}
+	.all-boards .boards {
+		margin-inline: auto;
+	}
+	.boards .board {
+		background-color: #fff;
+	}
+	.warning,
+	.error {
+		max-inline-size: 11in;
+		margin: 0 auto 1rem;
+		padding: 0.75rem 1rem;
+		border-radius: var(--radius);
+		background: #fff4d6;
+		border: 1px solid #ecd28a;
+		text-align: start;
+	}
+	.error {
+		background: #fde8ea;
+		border-color: #f0b3bb;
+	}
+	.warning p,
+	.error p {
+		margin: 0.25rem 0;
+	}
+
+	/* Reset confirmation */
+	.confirm-dialog {
+		max-inline-size: min(26rem, calc(100vw - 2rem));
+		padding: 1.5rem;
+		border: 0;
+		border-radius: 1rem;
+		background: var(--panel);
+		color: var(--ink);
+		box-shadow: 0 1.5rem 4rem -1rem rgb(0 0 0 / 0.45);
+	}
+	.confirm-dialog:modal {
+		overscroll-behavior: contain;
+	}
+	.confirm-dialog::backdrop {
+		background: rgb(20 30 25 / 0.45);
+		overflow: hidden;
+		overscroll-behavior: contain;
+	}
+	.confirm-dialog h1 {
+		margin: 0 0 0.5rem;
+		font-size: 1.25rem;
+	}
+	.confirm-dialog p {
+		margin: 0 0 1.25rem;
+		color: var(--muted);
+	}
+	.confirm-dialog form {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	@media (max-width: 56rem) {
+		.workspace {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.settings-panel {
+			position: static;
+			max-block-size: none;
+			overflow: visible;
+			border-inline-end: 0;
+			border-block-end: 1px solid var(--line);
+		}
+		.preview {
+			min-block-size: 0;
+		}
+		.saved-note {
+			display: none;
+		}
+		/* The wrapped toolbar is too tall to keep on screen. */
+		.app-bar {
+			position: static;
+		}
+	}
+}
