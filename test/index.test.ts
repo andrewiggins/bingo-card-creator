@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import entryGroups from "../src/assets/entry-groups.json";
 
 describe("app", () => {
@@ -141,7 +141,9 @@ describe("app", () => {
 		title.value = `${original}!`;
 		title.dispatchEvent(new Event("input", { bubbles: true }));
 		await new Promise((resolve) => setTimeout(resolve, 0));
-		expect(status()).toBe("Settings changed. Generate to update these boards.");
+		expect(status()).toBe(
+			"Settings changed. Generate or print to update these boards.",
+		);
 
 		document.querySelector<HTMLFormElement>("#settings-form")!.requestSubmit();
 		await new Promise((resolve) => setTimeout(resolve, 0));
@@ -154,6 +156,36 @@ describe("app", () => {
 		title.dispatchEvent(new Event("input", { bubbles: true }));
 		document.querySelector<HTMLFormElement>("#settings-form")!.requestSubmit();
 		await new Promise((resolve) => setTimeout(resolve, 0));
+	});
+	it("regenerates out-of-date boards before printing", async () => {
+		const print = vi.fn();
+		vi.stubGlobal("print", print);
+		const title = document.querySelector<HTMLInputElement>(
+			'input[name="title"]',
+		)!;
+		const original = title.value;
+		const printButton = [...document.querySelectorAll("button")].find(
+			(button) => button.textContent === "Print",
+		)!;
+
+		title.value = `${original} (printed)`;
+		title.dispatchEvent(new Event("input", { bubbles: true }));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		printButton.click();
+		await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+		expect(
+			document.querySelector(".all-boards .board-title")?.textContent,
+		).toBe(`${original} (printed)`);
+
+		// Up-to-date boards print right away.
+		printButton.click();
+		expect(print).toHaveBeenCalledTimes(2);
+
+		title.value = original;
+		title.dispatchEvent(new Event("input", { bubbles: true }));
+		document.querySelector<HTMLFormElement>("#settings-form")!.requestSubmit();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		vi.unstubAllGlobals();
 	});
 });
 

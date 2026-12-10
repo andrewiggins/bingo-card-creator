@@ -1,7 +1,12 @@
 import { useComputed, useSignal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useCallback, useRef } from "preact/hooks";
-import { resetSettings, settings, unsignalSettings } from "../model.ts";
+import {
+	resetSettings,
+	settings,
+	unsignalSettings,
+	validateBoardSettings,
+} from "../model.ts";
 import { Boards } from "./Boards.tsx";
 import { PreviewBoards } from "./PreviewBoards.tsx";
 import { CardSettings, EntryGroupsField } from "./Settings.tsx";
@@ -42,6 +47,22 @@ export function App(): JSX.Element {
 	const committedSettings = committed.value;
 	const sheetCount = Math.ceil(committedSettings.count / 2);
 
+	// Print what the form shows, even if the user forgot to press Generate.
+	const onPrint = useCallback(async () => {
+		if (isStale.peek()) {
+			const next = unsignalSettings(settings);
+			setCommittedSettings(next);
+			// Let the new boards render and size their text before printing.
+			await afterNextPaint();
+			if (validateBoardSettings(next).errors.length > 0) {
+				// Boards shows the errors in place of the boards. Print nothing.
+				document.getElementById("all-boards-heading")?.scrollIntoView();
+				return;
+			}
+		}
+		window.print();
+	}, []);
+
 	return (
 		<>
 			<header class="app-bar setup">
@@ -67,12 +88,8 @@ export function App(): JSX.Element {
 					>
 						Generate {settings.count} boards
 					</button>
-					<button
-						type="button"
-						class="button primary"
-						onClick={() => window.print()}
-					>
-						Print {sheetCount} {sheetCount === 1 ? "sheet" : "sheets"}
+					<button type="button" class="button primary" onClick={onPrint}>
+						Print
 					</button>
 				</div>
 			</header>
@@ -101,7 +118,7 @@ export function App(): JSX.Element {
 					<h2 id="all-boards-heading">All boards</h2>
 					<p role="status">
 						{isStale.value
-							? "Settings changed. Generate to update these boards."
+							? "Settings changed. Generate or print to update these boards."
 							: `${committedSettings.count} boards, ${sheetCount} ${sheetCount === 1 ? "sheet" : "sheets"}`}
 					</p>
 				</div>
@@ -131,4 +148,12 @@ export function App(): JSX.Element {
 			</dialog>
 		</>
 	);
+}
+
+function afterNextPaint(): Promise<void> {
+	return new Promise((resolve) => {
+		// Preact renders on a timer after a state change. The frame after that
+		// render has the new boards laid out.
+		setTimeout(() => requestAnimationFrame(() => resolve()), 0);
+	});
 }
