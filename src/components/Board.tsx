@@ -53,6 +53,10 @@ export function Board({ settings, board }: BoardProps): JSX.Element {
 				))}
 			</div>
 			<div class="grid-wrapper">{gridComponent}</div>
+			<div class="board-name">
+				<span class="board-name-label">Your name:</span>
+				<span class="board-name-line" aria-hidden="true" />
+			</div>
 			<div class="board-footer">
 				<sub class="board-hash">ID: {board.hash}</sub>
 			</div>

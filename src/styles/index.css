@@ -130,6 +130,28 @@ label {
 	print-color-adjust: exact;
 }
 
+/* A write-in line for the player's name, big enough that people don't miss it. */
+.board-name {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+	margin: 10px 6px 0;
+	text-align: left;
+}
+
+.board-name-label {
+	font-weight: 800;
+	font-size: 24px;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.board-name-line {
+	flex: 1;
+	height: 40px;
+	border-bottom: 2.5px solid #111;
+}
+
 .board-footer {
 	text-align: right;
 	font-size: 10px;
