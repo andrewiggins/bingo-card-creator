@@ -25,6 +25,20 @@ export function Settings({
 }: SettingsProps): JSX.Element {
 	return (
 		<div class="settings-form">
+			<CardSettings settings={settings} />
+			<EntryGroupsField settings={settings} />
+			<SettingsActions onGenerate={onGenerate} onReset={onReset} />
+		</div>
+	);
+}
+
+export function CardSettings({
+	settings,
+}: {
+	settings: SettingsSignals;
+}): JSX.Element {
+	return (
+		<div class="card-settings">
 			<TextField name="title" label="Title" signal={settings.$title} />
 			<TextField
 				name="description"
@@ -54,7 +68,16 @@ export function Settings({
 				label="Logo Image URL"
 				signal={settings.$logoImageUrl}
 			/>
-			<EntryGroupsField settings={settings} />
+		</div>
+	);
+}
+
+export function SettingsActions({
+	onGenerate,
+	onReset,
+}: Omit<SettingsProps, "settings">): JSX.Element {
+	return (
+		<>
 			<div class="settings-actions">
 				<button type="button" onClick={onGenerate}>
 					Generate
@@ -64,7 +87,7 @@ export function Settings({
 				</button>
 			</div>
 			<p class="field-help">Your settings are saved in this browser.</p>
-		</div>
+		</>
 	);
 }
 
@@ -74,7 +97,11 @@ interface FieldProps<T> {
 	signal: Signal<T> | undefined;
 }
 
-function TextField({ name, label, signal }: FieldProps<string>) {
+export function TextField({
+	name,
+	label,
+	signal,
+}: FieldProps<string>): JSX.Element {
 	const id = useId();
 
 	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
@@ -99,13 +126,13 @@ interface NumberFieldProps<T extends number | null> extends FieldProps<T> {
 	placeholder?: string;
 }
 
-function NumberField({
+export function NumberField({
 	name,
 	label,
 	signal,
 	min,
 	max,
-}: NumberFieldProps<number>) {
+}: NumberFieldProps<number>): JSX.Element {
 	const id = useId();
 
 	const onInput = useCallback<JSX.InputEventHandler<HTMLInputElement>>(
@@ -171,7 +198,9 @@ interface EntryGroupsFieldProps {
 	settings: SettingsSignals;
 }
 
-function EntryGroupsField({ settings }: EntryGroupsFieldProps) {
+export function EntryGroupsField({
+	settings,
+}: EntryGroupsFieldProps): JSX.Element {
 	const groups = settings.entryGroups;
 
 	return (
