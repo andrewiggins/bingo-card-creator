@@ -9,20 +9,8 @@
 	box-sizing: border-box;
 }
 
-body {
-	text-align: center;
-	/* font-family: 'Times New Roman', Times, serif; */
-	/* font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif; */
-	/* font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif; */
-	/* font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; */
-	/* font-family: Georgia, "Times New Roman", Times, serif; */
-	font-family: Helvetica, Arial, sans-serif;
-}
-
-label {
-	display: block;
-	margin-top: 0.5em;
-}
+/* Board styles. These apply on screen and in print. The app around the
+   boards is styled in app.css, for screens only. */
 
 .grid-wrapper {
 	display: flex;
@@ -43,6 +31,10 @@ label {
 }
 
 .boards {
+	font-family: Helvetica, Arial, sans-serif;
+	line-height: normal;
+	text-align: center;
+	color: #000;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--board-gap);
@@ -53,10 +45,16 @@ label {
 	position: relative;
 	width: calc(50% - var(--board-gap));
 	font-size: 16px;
-	content-visibility: auto;
 	border: 2px solid #111;
 	border-radius: 14px;
 	padding: 0.1in 0.05in 0.04in;
+}
+
+/* Skip rendering the generated boards until they scroll near the viewport.
+   Not the preview boards, which are on screen at load. */
+.all-boards .board {
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto 720px;
 }
 
 .board > * {
@@ -158,32 +156,6 @@ label {
 	color: #555;
 }
 
-.entry-groups {
-	max-width: 40em;
-	margin: 1em auto;
-}
-
-.field-help {
-	font-size: 0.9em;
-}
-
-.entry-group {
-	margin: 1em 0;
-}
-
-.entry-group-limits {
-	display: flex;
-	justify-content: center;
-	gap: 1em;
-}
-
-.settings-actions {
-	display: flex;
-	justify-content: center;
-	gap: 1em;
-	margin-top: 1em;
-}
-
 .board .cell {
 	position: relative;
 }
@@ -199,17 +171,4 @@ label {
 	height: auto;
 	max-width: 36px;
 	max-height: 24px;
-}
-
-.entry-group-badge {
-	display: flex;
-	justify-content: center;
-	align-items: flex-end;
-	gap: 0.5em;
-}
-
-.entry-group-badge-preview {
-	height: 24px;
-	max-width: 48px;
-	object-fit: contain;
 }

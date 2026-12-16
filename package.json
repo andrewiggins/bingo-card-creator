@@ -21,6 +21,7 @@
   "author": "Andre Wiggins",
   "license": "MIT",
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.0",
     "@preact/signals": "^2.11.4",
     "deepsignal": "^1.6.0",
     "imurmurhash": "^0.1.4",

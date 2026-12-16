@@ -29,6 +29,10 @@ export function useResizeText(
 			return;
 		}
 
+		// A hidden cell (display: none) has no layout to measure. Leave it at
+		// the default size and don't cache, so a visible cell measures it later.
+		if (span.clientWidth === 0) return;
+
 		const computedStyle = window.getComputedStyle(span);
 		const initialFontSize = computedStyle.fontSize;
 		const rawLineHeight = computedStyle.lineHeight;
@@ -46,9 +50,10 @@ export function useResizeText(
 
 		// Text overflows when it has too many lines, or when a single long word
 		// (like "WebAssembly") is wider than the cell and gets clipped.
+		// offsetHeight ignores transforms, so a scaled-down preview measures the
+		// same as a printed board.
 		const overflows = () =>
-			span.getBoundingClientRect().height > maxHeight ||
-			span.scrollWidth > span.clientWidth;
+			span.offsetHeight > maxHeight || span.scrollWidth > span.clientWidth;
 
 		let fontSize = parseFloat(initialFontSize);
 		while (overflows() && fontSize > minFontSize) {

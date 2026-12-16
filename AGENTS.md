@@ -40,7 +40,12 @@ Run lint, tests and the build before pushing.
 - `src/assets/entry-groups.json`: default entries, grouped. Sponsor groups have
   `minPerBoard` and `maxPerBoard` of 2 (exactly 2 squares per board) and a badge.
 - `public/sponsors/`: sponsor logos, served at stable (unhashed) paths.
-- `src/components/`: `Settings` (form), `PreviewBoards`, `Boards`, `Board`.
+- `src/components/`: `App` (toolbar, settings panel, preview, all boards,
+  reset dialog), `Settings` (form fields and entry group cards),
+  `PreviewBoards` (one scaled landscape sheet), `Boards`, `Board`.
+- `src/styles/`: `index.css` styles the boards (screen and print),
+  `app.css` styles everything around them (screen only), and `print.css`
+  hides the app for print.
 - `src/utils/useResizeText.ts`: shrinks cell text to fit.
 
 ## Things to keep in mind
@@ -78,12 +83,22 @@ Run lint, tests and the build before pushing.
 
 - Profile the production build (`pnpm run build && pnpm run serve`). The dev
   server is about 5x slower because of Preact's debug tooling.
-- Boards use `content-visibility: auto`. Reading layout or computed style for
+- Generated boards use `content-visibility: auto`. Reading layout or computed style for
   a cell (`getComputedStyle`, `getBoundingClientRect`) forces Chromium to
   compute that board's styles, so keep those reads off the cache-hit path in
   `useResizeText`.
 - `useResizeText` caches font sizes per text and shrinks text that's too tall
-  (3 lines) or too wide (a long word), down to 10px.
+  (3 lines) or too wide (a long word), down to 10px. The first board to show
+  a text sets its size for every board, including printed ones. So:
+  - Scale boards with `transform`, never `zoom`. It measures with
+    `offsetHeight`, which ignores transforms but not `zoom`.
+  - Don't hide boards with `display: none` while they mount. Hidden cells
+    are skipped, and print doesn't re-measure them.
+  - Keep board typography (font, `line-height`) in `.boards`, not inherited
+    from the app's `body`.
+- Only the generated boards (`.all-boards .board`) use
+  `content-visibility: auto`, paired with `contain-intrinsic-block-size`.
+  The preview boards are on screen at load, so they don't.
 
 ### Tests
 
